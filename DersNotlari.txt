@@ -1,0 +1,4 @@
+Bir üye raporu eklediğimizi düşünelim. Rapor içeriği değişebilir ama yönetici aynı menüyü ve alt bilgiyi görmelidir.
+O halde üç ortak parçayı her sayfada kopyalamay gerek yoktur. Bu düzenlemeye yazılım mimarisi dersindeki sorumlulukların ayrılması
+düşüncesinin arayüz karşılığıdır. Dosya sayısının artması kendi başına kazanç değildir. Hangi dosyanın neden ayrıldığını açıklayabiliyorsak
+işe yarıyordur. ÖNEMLİ BİLGİ *****

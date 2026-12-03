@@ -1,7 +1,10 @@
+import AppFooter from './components/AppFooter.jsx';
+import Toolbar from './components/Toolbar.jsx';
+import StatCard from './components/StatCard.jsx';
+import ScheduleTable from './components/ScheduleTable.jsx';
 import { useEffect, useState } from 'react';
 import './App.css';
 import {
-  studio,
   rooms,
   members,
   trainers,
@@ -58,14 +61,6 @@ function Icon({ name }) {
       aria-hidden="true"
     >
       {ICON_PATHS[name]}
-    </svg>
-  );
-}
-
-function LogoMark() {
-  return (
-    <svg className="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2c.8 5.5 4.5 9.2 10 10-5.5.8-9.2 4.5-10 10-.8-5.5-4.5-9.2-10-10 5.5-.8 9.2-4.5 10-10Z" />
     </svg>
   );
 }
@@ -199,13 +194,6 @@ function Gauge({ value, total }) {
 export default function App() {
   const now = useNow();
   const { items, featured } = getSchedule(now);
-  const dayMonth = new Intl.DateTimeFormat('tr-TR', {
-    day: 'numeric',
-    month: 'long'
-  }).format(now);
-  const weekday = new Intl.DateTimeFormat('tr-TR', {
-    weekday: 'long'
-  }).format(now);
 
   const assignedTrainers = new Set(sessions.map((s) => s.trainer));
   const usedRooms = new Set(sessions.map((s) => s.room));
@@ -216,28 +204,9 @@ export default function App() {
   return (
     <div className="page">
       <div className="frame">
-        <header className="topbar">
-          <div className="brand pill">
-            <LogoMark />
-            <span>{studio.name}</span>
-          </div>
-
-          <div className="account pill">
-            <span className="today">
-              <Icon name="calendar" />
-              <time dateTime={new Intl.DateTimeFormat('sv-SE').format(now)}>
-                {dayMonth}
-                <span className="weekday"> {weekday}</span>
-              </time>
-            </span>
-            <span className="avatar avatar-dark" aria-hidden="true">Y</span>
-            <span className="account-name">Yönetici</span>
-          </div>
-        </header>
+        <Toolbar />
 
         <main className="grid">
-          <h1 className="visually-hidden">{studio.name} Yönetim Paneli</h1>
-
           <section className="panel panel-left" aria-label="Bugünün dersleri">
             <div className="hero">
               <Landscape />
@@ -329,6 +298,17 @@ export default function App() {
                 </p>
               )}
             </div>
+
+            <section className="stats">
+              <StatCard label="Salon" value={rooms.length} />
+              <StatCard label="Üye" value={members.length} />
+              <StatCard label="Eğitmen" value={trainers.length} />
+            </section>
+
+            <section className="schedule" id="program">
+              <h2>Bugünün Ders Programı</h2>
+              <ScheduleTable rows={sessions} />
+            </section>
 
             <div id="ekip" className="team">
               <article className="card members-card">
@@ -422,8 +402,14 @@ export default function App() {
               })}
             </ul>
           </section>
+          <AppFooter />
         </main>
       </div>
     </div>
   );
 }
+//Kodun iki parçasını ayrı yerlere ekliyoruz. Yorum satırlarını konumunu tarif eder. 
+// JSX içine bu satırları kopyalamaya gerek yok.
+//App.jsx içinde kapanan tag farklıysa footerı mevcut ana kapsayıcının sonuna kopyalayabiliriz.
+//İkinci bir App footer satırı yazarsak 2. footer görünür. Tek dosyada tanımlanması yalnız bir kez görüneceği anlamına gelmez.
+//Deneme için iki kez kullanım metni tek dosyada değiştirebilir. Ardından ikinci kullanımı silebiliriz.
