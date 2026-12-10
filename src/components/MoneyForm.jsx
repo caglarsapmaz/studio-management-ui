@@ -1,0 +1,58 @@
+import { useState } from 'react';
+
+// Tek bir TL tutarını düzenleyen küçük form (aylık aidat, eğitmen saatlik ücreti).
+// Kaydedilen değer değişince üst bileşen key ile yeniden oluşturur, alan güncel değerle açılır.
+export default function MoneyForm({ label, value, onSave }) {
+  const [text, setText] = useState(String(value));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const amount = Number(text.replace(',', '.'));
+  const valid = text.trim() !== '' && Number.isFinite(amount) && amount >= 0;
+  const changed = valid && amount !== value;
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!valid) {
+      setError('0 veya daha büyük bir tutar girin.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(amount);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="inline-form" onSubmit={handleSubmit} noValidate>
+      <label className="field grow">
+        <span>{label}</span>
+        <span className="input-affix">
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            aria-invalid={error ? 'true' : undefined}
+          />
+          <span aria-hidden="true">TL</span>
+        </span>
+      </label>
+      <button type="submit" className="btn btn-primary" disabled={!changed || saving}>
+        {saving ? 'Kaydediliyor…' : 'Kaydet'}
+      </button>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
