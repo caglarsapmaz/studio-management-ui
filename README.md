@@ -1,39 +1,199 @@
+<h1 align="center">Nova Studio Yönetim Paneli</h1>
 
-# Nova Studio Yönetim Paneli
+<p align="center"><strong>Stüdyo yöneticisi için salonlar, ders programı, üyeler, aidatlar ve eğitmen ücretlerini tek yerden yöneten React paneli.</strong></p>
 
-- Hazırlayan: Çağlar Sapmaz
-- Ders: BPR215 İnternet Programcılığı I
-- Kullanıcı: Stüdyo yöneticisi
+<p align="center">
+  <a href="https://react.dev"><img alt="React 19" src="https://img.shields.io/badge/REACT_19-61DAFB?style=for-the-badge&logo=react&logoColor=black"></a>
+  <a href="https://vite.dev"><img alt="Vite 8" src="https://img.shields.io/badge/VITE_8-646CFF?style=for-the-badge&logo=vite&logoColor=white"></a>
+  <a href="https://developer.mozilla.org/docs/Web/JavaScript"><img alt="JavaScript" src="https://img.shields.io/badge/JAVASCRIPT-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black"></a>
+  <a href="https://developer.mozilla.org/docs/Web/CSS"><img alt="CSS" src="https://img.shields.io/badge/CSS-663399?style=for-the-badge&logo=css&logoColor=white"></a>
+  <a href="https://nodejs.org"><img alt="Node.js 24 LTS" src="https://img.shields.io/badge/NODE.JS_24-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white"></a>
+  <a href="https://github.com/caglarsapmaz/studio-management-api"><img alt=".NET API" src="https://img.shields.io/badge/.NET_10_API-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"></a>
+</p>
 
-## Salonlar ve dersler
+<p align="center"><a href="#türkçe">🇹🇷 Türkçe</a> · <a href="#english">🇬🇧 English</a></p>
 
-- Performans Salonu: Fitness, Kişisel Antrenman
-- Reformer Salonu: Reformer, Pilates
-- Denge Salonu: Yoga, Meditasyon
+BPR215 İnternet Programcılığı I dersi için hazırlanmış bir yönetim paneli. Veriler
+[studio-management-api](https://github.com/caglarsapmaz/studio-management-api) adlı .NET 10 Web API'den
+gelir. Her sayfa backend'deki bir servise karşılık gelir. Arayüz ek kütüphane kullanmadan, yalnızca
+React ve CSS ile yazıldı; masaüstünde ve mobilde çalışır.
 
-## Projenin Amacı
+<img width="800" alt="Nova Studio genel bakış sayfası" src="docs/genel-bakis.jpg" />
 
-Bu proje, stüdyo yöneticisinin salonları, üyeleri,
-eğitmenleri ve ders programlarını tek bir panel
-üzerinden takip etmesini amaçlamaktadır.
+<details>
+<summary><b>Diğer ekranlar</b></summary>
+<br>
+<p><b>Ders Programı</b>: tarih ve salona göre filtrelenen oturumlar, yeni ders ekleme</p>
+<img width="800" alt="Ders programı sayfası" src="docs/ders-programi.jpg" />
+<p><b>Üyeler</b>: üye arama, ders kayıtları, aylık aidat ve dönem ödemesi</p>
+<img width="800" alt="Üyeler sayfası" src="docs/uyeler.jpg" />
+</details>
 
-Ayrıca üyelik aidatlarının, eğitmen atamalarının
-ve eğitmen ücretlerinin yönetilmesini sağlayacaktır.
+## Türkçe
 
+| | |
+| --- | --- |
+| Hazırlayan | Çağlar Sapmaz |
+| Ders | BPR215 İnternet Programcılığı I |
+| Kullanıcı | Stüdyo yöneticisi |
 
-## Teknik Bilgiler
+### Projenin amacı
 
-- Node.js: 24.22.3 LTS
-- npm: 11.9.0
-- react: 19.2.9
-- react-dom: 19.2.9
-- vite: 8.3.6
-- @vitejs/plugin-react: 6.3.0
-- Dil ve stil: JavaScript, JSX, CSS
-- Branch'ler: main, developer
+Stüdyo yöneticisinin salonları, üyeleri, eğitmenleri ve ders programını tek bir panelden takip
+etmesi. Panel ayrıca üyelik aidatlarını, üyelerin ders kayıtlarını ve eğitmenlerin saatlik
+ücretlerini yönetir.
 
-## Yerelde Çalıştırma
+### Özellikler
 
-1. Repo klasöründe `npm ci` çalıştırın.
-2. `npm run dev` komutunu çalıştırın.
-3. Terminaldeki Local adresini tarayıcıda açın.
+- **Genel Bakış:** bugünkü dersler, sıradaki ders kartı, salon / üye / eğitmen sayıları ve bugün derste olan eğitmen oranı
+- **Ders Programı:** tarih seçici, salon filtresi, oturum tablosu ve yeni ders formu
+- **Üyeler:** üye ekleme ve arama, ders kayıtları, aylık aidat ve dönem ödemesinin işaretlenmesi
+- **Eğitmenler:** eğitmen listesi ve saatlik ücret düzenleme
+- **Salonlar:** salonlar ve ders türleri
+- **Sayfa geçişi:** yalnızca opacity ve transform kullanan hafif bir animasyon; "hareketi azalt" ayarında kapanır
+- **Duyarlı tasarım:** 1100, 920, 600 ve 360 px kırılımları
+- **Kullanıcıya açık hatalar:** API kapalıysa ya da istek geçersizse backend'in mesajı ekranda gösterilir
+
+### Gereksinimler
+
+- [Node.js 24 LTS](https://nodejs.org) ve npm
+- Çalışan [studio-management-api](https://github.com/caglarsapmaz/studio-management-api) (varsayılan `http://localhost:5050`)
+
+### Kurulum
+
+1. Backend'i başlatın (ayrıntılar backend reposunda):
+
+   ```bash
+   git clone https://github.com/caglarsapmaz/studio-management-api.git
+   cd studio-management-api
+   dotnet run --launch-profile http
+   ```
+
+2. Bu repoyu klonlayıp bağımlılıkları kurun:
+
+   ```bash
+   git clone https://github.com/caglarsapmaz/studio-management-ui.git
+   cd studio-management-ui
+   npm ci
+   ```
+
+3. API adresi farklıysa proje kökünde `.env.local` oluşturun (git'e eklenmez):
+
+   ```dotenv
+   VITE_API_URL=http://localhost:5050
+   ```
+
+4. Paneli başlatın ve **http://localhost:5173** adresini açın:
+
+   ```bash
+   npm run dev
+   ```
+
+Backend CORS ayarı yalnızca `http://localhost:5173` adresine izin verir. `127.0.0.1:5173` farklı bir
+origin sayılır ve istekler engellenir.
+
+### Sayfalar ve servisler
+
+| Adres | Sayfa | Backend servisi | Kullanılan endpoint'ler |
+| --- | --- | --- | --- |
+| `/` | Genel Bakış | DashboardService, SessionService | `getDashboardSummary`, `getTodaySessions` |
+| `/program` | Ders Programı | SessionService | `getRooms`, `getSessions`; yeni ders formu açılınca `getLessonTypes`, `getTrainers`, `createSession` |
+| `/uyeler` | Üyeler | MemberService, MemberLessonService, MembershipFeeService | `getMembers`, `createMember`, `getLessonTypes`, `getMemberLessons`, `updateMemberLessons`, `getMemberMonthlyFee`, `updateMemberMonthlyFee`, `getMemberDue`, `updateMemberDue` |
+| `/egitmenler` | Eğitmenler | TrainerService | `getTrainers`, `getTodaySessions`, `getTrainerFee`, `updateTrainerFee` |
+| `/salonlar` | Salonlar | RoomService, LessonTypeService | `getRooms`, `getLessonTypes`, `getTodaySessions` |
+
+Bütün çağrılar `src/api/studioApi.js` içinde, servislere göre gruplanmış olarak durur.
+
+### Teknoloji yığını
+
+| Parça | Seçim |
+| --- | --- |
+| Arayüz | React 19.2.9, JSX |
+| Derleme | Vite 8.3.6, @vitejs/plugin-react 6.3.0 |
+| Stil | Düz CSS, gün batımı paleti (lila, şeftali, kum), Plus Jakarta Sans |
+| Yönlendirme | History API (`pushState` / `popstate`) ve `useSyncExternalStore` ile küçük bir router |
+| Veri | `fetch` üzerine `apiGet` / `apiSend` ve `useApi` hook'u |
+| Kod kalitesi | ESLint 10, react-hooks ve react-refresh eklentileri |
+| Branch'ler | `main`, `developer` |
+
+### Nasıl çalışır
+
+1. `src/main.jsx` uygulamayı başlatır; `App.jsx` adres çubuğundaki yolu okuyup `routes.js` içinden ilgili sayfayı seçer.
+2. Sayfa `DashboardLayout` içinde çizilir: üstte `Toolbar`, solda `Sidebar`, altta `AppFooter`.
+3. Sayfa verisini `useApi(fetcher)` ile ister. Hook `data`, `error`, `loading` ve `reload` döndürür.
+4. `studioApi.js` adresi kurar, `client.js` isteği gönderir. Aynı anda yapılan aynı GET isteği birleştirilir, böylece StrictMode isteği iki kez göndermez.
+5. Backend `ProblemDetails` ile hata döndürürse `ApiError` mesajı ekranda gösterilir.
+
+### Komutlar
+
+| Komut | Ne yapar |
+| --- | --- |
+| `npm run dev` | Geliştirme sunucusunu 5173 portunda açar |
+| `npm run build` | Üretim derlemesini `dist/` klasörüne çıkarır |
+| `npm run preview` | Derlenmiş sürümü yerelde gösterir |
+| `npm run lint` | ESLint kontrolünü çalıştırır |
+
+### Proje yapısı
+
+```
+studio-management-ui/
+├── index.html
+├── vite.config.js
+├── eslint.config.js
+├── DersNotlari.txt            # Layout, router ve API akışı üzerine ders notları
+├── docs/                      # README görselleri
+├── public/                    # favicon ve ikonlar
+└── src/
+    ├── main.jsx
+    ├── App.jsx                # Router: yola göre sayfayı seçer
+    ├── App.css                # Tema, bileşen stilleri, duyarlı kırılımlar
+    ├── routes.js              # Adres → sayfa → servis eşlemesi
+    ├── api/                   # client.js (fetch, hata yönetimi), studioApi.js (endpoint'ler)
+    ├── hooks/                 # useApi, useNow
+    ├── router/                # navigate() ve usePathname()
+    ├── layouts/               # DashboardLayout
+    ├── pages/                 # Home, Schedule, Members, Trainers, Rooms, NotFound
+    ├── components/            # Toolbar, Sidebar, StatCard, Gauge, ScheduleTable, MemberDetail…
+    ├── utils/                 # Tarih, para ve durum biçimlendirme
+    └── data/                  # Stüdyo adı gibi yerel sabitler
+```
+
+---
+
+## English
+
+**A React admin panel for a studio: rooms, class schedule, members, membership fees and trainer rates.**
+Built for the BPR215 Internet Programming I course. Data comes from the
+[studio-management-api](https://github.com/caglarsapmaz/studio-management-api) .NET 10 Web API, and
+each page maps to one backend service. It uses plain React and CSS with no extra libraries and works
+on desktop and mobile.
+
+### Features
+
+- **Overview:** today's classes, the next class, room / member / trainer counts and a trainer gauge
+- **Schedule:** date picker, room filter, session table and a new class form
+- **Members:** add and search members, lesson enrolments, monthly fee and paid status per period
+- **Trainers:** trainer list with editable hourly rates
+- **Rooms:** rooms and lesson types
+- Lightweight page transition that respects reduced motion
+
+### Getting started
+
+```bash
+git clone https://github.com/caglarsapmaz/studio-management-ui.git
+cd studio-management-ui
+npm ci
+npm run dev
+```
+
+Start the API first (`dotnet run --launch-profile http` in the backend repo), then open
+**http://localhost:5173**. Set `VITE_API_URL` in `.env.local` if the API is not on
+`http://localhost:5050`. The API only allows the `http://localhost:5173` origin.
+
+### How it works
+
+`App.jsx` picks a page from `routes.js` by the current path and renders it inside `DashboardLayout`.
+Pages load data with the `useApi` hook; `src/api/studioApi.js` holds every endpoint grouped by backend
+service and `client.js` sends the requests, merges duplicate in-flight GETs and surfaces API errors.
+
+<p align="center"><sub><b>Çağlar Sapmaz</b> · <a href="https://github.com/caglarsapmaz">github.com/caglarsapmaz</a></sub></p>
