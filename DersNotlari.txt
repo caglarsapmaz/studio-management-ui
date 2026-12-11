@@ -2,3 +2,14 @@ Bir üye raporu eklediğimizi düşünelim. Rapor içeriği değişebilir ama y�
 O halde üç ortak parçayı her sayfada kopyalamay gerek yoktur. Bu düzenlemeye yazılım mimarisi dersindeki sorumlulukların ayrılması
 düşüncesinin arayüz karşılığıdır. Dosya sayısının artması kendi başına kazanç değildir. Hangi dosyanın neden ayrıldığını açıklayabiliyorsak
 işe yarıyordur. ÖNEMLİ BİLGİ *****
+
+
+HomePage ana sayfada hangi kartın ve tablonun olacağını seçer. DashboardLayout bütün ekranlara ortak bir çerçeve verir. 
+Sidebar statcard ve scheduletable kendi görevleri olan bileşenlerdir. Bir ekranın özel metnini değiştirirken pages, tüm ekranlardaki ortak menüyü değiştirirken
+components/Sidebar.jsx açılır. Renk ve tipografi örnekleri studio-theme.css içindedir. Tüm dosyaları birebir kopyalamak yerine
+sorumluluk ayrımınına bakarız. 
+App.jsx URL'deki sayfa adını okuyup content değişkenine o ekranın jsx'ini koyar. Açılış ve kapanış DashboardLayout etiketleri arasında
+gönderilen o ekran, Layout fonksiyonuna children adıyla ulaşır. 
+Örneğin, menüden URL ekranına geçince HomePage yerine MembersPage görünür. Menü ve Footer aynı ortak dosyalardan gelmeye devam eder.
+**Backend servisi nerede başlıyor?** : HomePage hangi adresi istediğini belirtir. useResource.js bu istek için loading, data ve error
+durumunu tutar ve api.js içindeki request fonksiyonunu çağırır. Request, VITE_API_URL ile endpoint yolunu birleştirir.
