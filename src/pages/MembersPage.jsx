@@ -3,6 +3,7 @@ import { createMember, getLessonTypes, getMembers } from '../api/studioApi.js';
 import useApi from '../hooks/useApi.js';
 import { initial } from '../utils/format.js';
 import AsyncState from '../components/AsyncState.jsx';
+import Icon from '../components/Icon.jsx';
 import MemberDetail from '../components/MemberDetail.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 
@@ -69,7 +70,8 @@ export default function MembersPage() {
                 aria-invalid={formError ? 'true' : undefined}
               />
             </label>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <button type="submit" className="btn btn-primary" disabled={saving} aria-busy={saving}>
+              {saving && <span className="spinner" aria-hidden="true" />}
               {saving ? 'Ekleniyor…' : 'Üye ekle'}
             </button>
             {formError && (
@@ -81,12 +83,16 @@ export default function MembersPage() {
 
           <label className="field">
             <span>Ara</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Üye adı"
-            />
+            {/* Başında ikon olan arama alanı; uiverse.io/ozgeozkaraa01 input'undan uyarlandı. */}
+            <span className="input-icon">
+              <Icon name="search" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Üye adı"
+              />
+            </span>
           </label>
 
           <AsyncState

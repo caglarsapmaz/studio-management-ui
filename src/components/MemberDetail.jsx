@@ -52,7 +52,11 @@ function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
               checked={selected.has(type.id)}
               onChange={() => toggle(type.id)}
             />
-            <span>{type.name}</span>
+            {/* Yuvarlak tik; uiverse.io/Praashoo7 checkbox'ından uyarlandı. */}
+            <span className="chip-label">
+              <span className="check-dot" aria-hidden="true" />
+              {type.name}
+            </span>
           </label>
         ))}
       </div>
@@ -62,7 +66,14 @@ function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
           {error}
         </p>
       )}
-      <button type="button" className="btn btn-primary" onClick={save} disabled={!changed || saving}>
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={save}
+        disabled={!changed || saving}
+        aria-busy={saving}
+      >
+        {saving && <span className="spinner" aria-hidden="true" />}
         {saving ? 'Kaydediliyor…' : 'Dersleri kaydet'}
       </button>
     </>
@@ -71,16 +82,21 @@ function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
 
 // Dönem ödemesi: GET/PUT /api/members/{id}/dues/{yyyy-MM}
 function DueStatus({ memberId, period, due, onSaved }) {
+  // Anahtar tıklanınca hemen döner; kayıt başarısız olursa eski hâline geri alınır.
+  const [paid, setPaid] = useState(due.isPaid);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   async function toggle() {
+    const next = !paid;
+    setPaid(next);
     setSaving(true);
     setError('');
     try {
-      await updateMemberDue(memberId, period, { amount: due.amount, isPaid: !due.isPaid });
+      await updateMemberDue(memberId, period, { amount: due.amount, isPaid: next });
       onSaved();
     } catch (err) {
+      setPaid(!next);
       setError(err.message);
       setSaving(false);
     }
@@ -104,9 +120,12 @@ function DueStatus({ memberId, period, due, onSaved }) {
           {error}
         </p>
       )}
-      <button type="button" className="btn btn-soft" onClick={toggle} disabled={saving}>
-        {saving ? 'Kaydediliyor…' : due.isPaid ? 'Ödenmedi olarak işaretle' : 'Ödendi olarak işaretle'}
-      </button>
+      {/* Hap biçimli anahtar; uiverse.io/TCdesign-dev toggle switch'inden tema renklerine uyarlandı. */}
+      <label className="switch">
+        <input type="checkbox" role="switch" checked={paid} onChange={toggle} disabled={saving} />
+        <span className="switch-track" aria-hidden="true" />
+        <span>{saving ? 'Kaydediliyor…' : 'Bu dönem ödendi'}</span>
+      </label>
     </div>
   );
 }

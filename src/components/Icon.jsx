@@ -37,6 +37,12 @@ const ICON_PATHS = {
   ),
   arrow: <path d="M7 17 17 7M8.5 7H17v8.5" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </>
+  ),
   chevronLeft: <path d="m14.5 6-6 6 6 6" />,
   chevronRight: <path d="m9.5 6 6 6-6 6" />,
   alert: (

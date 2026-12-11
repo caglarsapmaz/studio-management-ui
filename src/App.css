@@ -204,6 +204,22 @@ select {
   min-width: 0;
 }
 
+/* Sayfa geçişi: yalnızca opacity ve transform, tarayıcı bunu GPU'da çizer (yerleşim yeniden hesaplanmaz). */
+.view {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  animation: view-in 280ms var(--ease-out) both;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 .sidebar {
   position: sticky;
   top: 16px;
@@ -461,6 +477,100 @@ select {
   font-weight: 600;
 }
 
+/* İkonlu giriş alanı (uiverse.io/ozgeozkaraa01'den uyarlandı) */
+.input-icon {
+  position: relative;
+  display: block;
+}
+
+.input-icon .icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  translate: 0 -50%;
+  color: var(--ink-3);
+  pointer-events: none;
+  transition: color 180ms var(--ease-out);
+}
+
+.field .input-icon input {
+  padding-left: 42px;
+  border-color: transparent;
+  background: var(--surface-2);
+}
+
+.field .input-icon input:hover {
+  border-color: var(--line-strong);
+}
+
+.input-icon:focus-within .icon {
+  color: var(--peach-ink);
+}
+
+.input-icon input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* Anahtar (uiverse.io/TCdesign-dev'den uyarlandı): yalnızca transform ve renk değişir. */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background-color 240ms var(--ease-out);
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(90 45 30 / 0.25);
+  transition: transform 240ms var(--ease-out);
+}
+
+.switch input:checked + .switch-track {
+  background: linear-gradient(90deg, var(--peach), var(--peach-strong));
+}
+
+.switch input:checked + .switch-track::after {
+  transform: translateX(20px);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.switch:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.switch:active .switch-track::after {
+  width: 26px;
+}
+
+.switch:active input:checked + .switch-track::after {
+  transform: translateX(16px);
+}
+
 .inline-form {
   display: flex;
   flex-wrap: wrap;
@@ -694,15 +804,11 @@ select {
   cursor: pointer;
 }
 
-.check-chip input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.check-chip span {
-  display: inline-block;
-  padding: 8px 16px;
+.chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px 7px 8px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   font-size: 0.875rem;
@@ -712,19 +818,151 @@ select {
     border-color 180ms var(--ease-out);
 }
 
-.check-chip:hover span {
+.check-chip:hover .chip-label {
   border-color: var(--peach-strong);
 }
 
-.check-chip input:checked + span {
+.check-chip input:checked + .chip-label {
   border-color: var(--peach);
   background: var(--peach-soft);
   color: var(--peach-ink);
 }
 
-.check-chip input:focus-visible + span {
+.check-chip input:focus-visible + .chip-label {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Yuvarlak tik (uiverse.io/Praashoo7'den uyarlandı): işaretlenince daire dolar, tik büyüyerek çıkar. */
+.check-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  transition:
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+
+.check-dot::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-chip input:checked + .chip-label .check-dot {
+  border-color: var(--peach-strong);
+  background: var(--peach-strong);
+}
+
+.check-chip input:checked + .chip-label .check-dot::after {
+  transform: rotate(45deg) scale(1);
+}
+
+/* Segment kontrolü (uiverse.io/Yaya12085'ten uyarlandı) */
+.segmented-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented-field legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: var(--neutral-chip);
+  scrollbar-width: none;
+}
+
+.segment {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+
+.segment input,
+.switch input,
+.check-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment span {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.segment:hover span {
+  color: var(--ink);
+}
+
+.segment input:checked + span {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgb(90 45 30 / 0.14);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Düğme içi yay spinner (uiverse.io/barisdogansutcu loader'ından uyarlandı) */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.85;
 }
 
 /* Yükleniyor / hata / boş durumları */

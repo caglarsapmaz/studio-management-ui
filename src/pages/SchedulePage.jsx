@@ -94,17 +94,24 @@ export default function SchedulePage() {
             </button>
           </div>
 
-          <label className="field">
-            <span>Salon</span>
-            <select value={roomId} onChange={(event) => setRoomId(event.target.value)}>
-              <option value="">Tüm salonlar</option>
-              {rooms.data?.map((room) => (
-                <option key={room.id} value={room.id}>
-                  {room.name}
-                </option>
+          {/* Segment kontrolü; uiverse.io/Yaya12085 radio buttons'tan uyarlandı. */}
+          <fieldset className="segmented-field">
+            <legend>Salon</legend>
+            <div className="segmented">
+              {[{ id: '', name: 'Tümü' }, ...(rooms.data ?? [])].map((room) => (
+                <label key={room.id || 'all'} className="segment">
+                  <input
+                    type="radio"
+                    name="room"
+                    value={room.id}
+                    checked={roomId === String(room.id)}
+                    onChange={(event) => setRoomId(event.target.value)}
+                  />
+                  <span>{room.name}</span>
+                </label>
               ))}
-            </select>
-          </label>
+            </div>
+          </fieldset>
         </div>
 
         {notice && (

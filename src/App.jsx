@@ -19,7 +19,10 @@ export default function App() {
 
   return (
     <DashboardLayout>
-      <Page />
+      {/* key adres değişince kutuyu yeniden oluşturur; giriş animasyonu böylece her sayfada bir kez oynar */}
+      <div className="view" key={pathname}>
+        <Page />
+      </div>
     </DashboardLayout>
   );
 }

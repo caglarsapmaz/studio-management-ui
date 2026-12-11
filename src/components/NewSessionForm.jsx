@@ -112,7 +112,8 @@ export default function NewSessionForm({ rooms, defaultDate, onCreated, onCancel
         <button type="button" className="btn btn-soft" onClick={onCancel}>
           Vazgeç
         </button>
-        <button type="submit" className="btn btn-primary" disabled={!ready || saving}>
+        <button type="submit" className="btn btn-primary" disabled={!ready || saving} aria-busy={saving}>
+          {saving && <span className="spinner" aria-hidden="true" />}
           {saving ? 'Kaydediliyor…' : 'Dersi kaydet'}
         </button>
       </div>

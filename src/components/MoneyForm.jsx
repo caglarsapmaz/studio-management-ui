@@ -45,7 +45,8 @@ export default function MoneyForm({ label, value, onSave }) {
           <span aria-hidden="true">TL</span>
         </span>
       </label>
-      <button type="submit" className="btn btn-primary" disabled={!changed || saving}>
+      <button type="submit" className="btn btn-primary" disabled={!changed || saving} aria-busy={saving}>
+        {saving && <span className="spinner" aria-hidden="true" />}
         {saving ? 'Kaydediliyor…' : 'Kaydet'}
       </button>
       {error && (
