@@ -8,8 +8,8 @@ import NewSessionForm from '../components/NewSessionForm.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import ScheduleTable from '../components/ScheduleTable.jsx';
 
-// Ders Programı → SessionService (GetSessions, Create) + CatalogService.GetRooms
-// Ağ istekleri: GET /api/rooms (bir kez), GET /api/sessions?date=…&roomId=… (filtre değişince).
+// Ders Programı → SessionService (GetSessions, Create) + RoomService.GetRooms
+// Ağ istekleri: getRooms (bir kez), getSessions?date=…&roomId=… (filtre değişince).
 export default function SchedulePage() {
   const todayIso = toIsoDate(new Date());
   const [date, setDate] = useState(todayIso);

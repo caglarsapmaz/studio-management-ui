@@ -9,7 +9,7 @@ import RoomsPage from './pages/RoomsPage.jsx';
 export const routes = [
   { path: '/', label: 'Genel Bakış', icon: 'home', page: HomePage, service: 'DashboardService' },
   { path: '/program', label: 'Ders Programı', icon: 'calendar', page: SchedulePage, service: 'SessionService' },
-  { path: '/uyeler', label: 'Üyeler', icon: 'users', page: MembersPage, service: 'MemberService' },
-  { path: '/egitmenler', label: 'Eğitmenler', icon: 'user', page: TrainersPage, service: 'CatalogService' },
-  { path: '/salonlar', label: 'Salonlar', icon: 'door', page: RoomsPage, service: 'CatalogService' }
+  { path: '/uyeler', label: 'Üyeler', icon: 'users', page: MembersPage, service: 'MemberService, MemberLessonService, MembershipFeeService' },
+  { path: '/egitmenler', label: 'Eğitmenler', icon: 'user', page: TrainersPage, service: 'TrainerService' },
+  { path: '/salonlar', label: 'Salonlar', icon: 'door', page: RoomsPage, service: 'RoomService, LessonTypeService' }
 ];

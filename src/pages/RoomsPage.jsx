@@ -6,9 +6,9 @@ import AsyncState from '../components/AsyncState.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import SessionList from '../components/SessionList.jsx';
 
-// Salonlar → CatalogService (GetRooms, GetLessonTypes) + SessionService.GetToday
+// Salonlar → RoomService.GetRooms + LessonTypeService.GetLessonTypes + SessionService.GetToday
 // Bugünkü dersler tek istekle alınır ve salona göre burada gruplanır
-// (her salon için ayrı /api/sessions?roomId= isteği atılmaz).
+// (her salon için ayrı getSessions?roomId= isteği atılmaz).
 export default function RoomsPage() {
   const now = useNow();
   const rooms = useApi(getRooms);

@@ -11,7 +11,7 @@ import SessionList from '../components/SessionList.jsx';
 import StatCard from '../components/StatCard.jsx';
 
 // Genel Bakış → DashboardService + SessionService.GetToday
-// Ağ istekleri: GET /api/dashboard/summary, GET /api/sessions/today (toplam 2).
+// Ağ istekleri: getDashboardSummary, getTodaySessions (toplam 2).
 export default function HomePage() {
   const now = useNow();
   const summary = useApi(getSummary);

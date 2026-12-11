@@ -12,7 +12,7 @@ import { formatMoney, formatPeriod, initial, toPeriod } from '../utils/format.js
 import AsyncState from './AsyncState.jsx';
 import MoneyForm from './MoneyForm.jsx';
 
-// Ders kayıtları: GET/PUT /api/members/{id}/lessons (+ seçenekler için GET /api/lesson-types)
+// Ders kayıtları: MemberLessonService → getMemberLessons/{id}, updateMemberLessons/{id}
 function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
   const [selected, setSelected] = useState(() => new Set(selectedIds));
   const [saving, setSaving] = useState(false);
@@ -80,7 +80,7 @@ function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
   );
 }
 
-// Dönem ödemesi: GET/PUT /api/members/{id}/dues/{yyyy-MM}
+// Dönem ödemesi: MembershipFeeService → getMemberDue/{id}/{yyyy-MM}, updateMemberDue/{id}/{yyyy-MM}
 function DueStatus({ memberId, period, due, onSaved }) {
   // Anahtar tıklanınca hemen döner; kayıt başarısız olursa eski hâline geri alınır.
   const [paid, setPaid] = useState(due.isPaid);
@@ -130,7 +130,7 @@ function DueStatus({ memberId, period, due, onSaved }) {
   );
 }
 
-// lessonTypes: MembersPage'in bir kez aldığı GET /api/lesson-types sonucu (üye değişince tekrar istenmez).
+// lessonTypes: MembersPage'in bir kez aldığı GET /api/lesson-types/getLessonTypes sonucu (üye değişince tekrar istenmez).
 export default function MemberDetail({ member, lessonTypes }) {
   const period = toPeriod(new Date());
 

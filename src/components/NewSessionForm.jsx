@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { createSession, getLessonTypes, getTrainers } from '../api/studioApi.js';
 import useApi from '../hooks/useApi.js';
 
-// POST /api/sessions. Ders türü ve eğitmen listeleri yalnızca form açıldığında istenir.
+// POST /api/sessions/createSession. Ders türü ve eğitmen listeleri yalnızca form açıldığında istenir.
 export default function NewSessionForm({ rooms, defaultDate, onCreated, onCancel }) {
   const lessonTypes = useApi(getLessonTypes);
   const trainers = useApi(getTrainers);

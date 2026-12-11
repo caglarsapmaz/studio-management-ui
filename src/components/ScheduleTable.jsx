@@ -1,4 +1,4 @@
-// rows: GET /api/sessions yanıtı → { id, date, time, lesson, room, trainer, ... }
+// rows: GET /api/sessions/getSessions yanıtı → { id, date, time, lesson, room, trainer, ... }
 export default function ScheduleTable({ rows }) {
   return (
     <div className="table-wrap">

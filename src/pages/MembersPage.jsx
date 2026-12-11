@@ -7,8 +7,8 @@ import Icon from '../components/Icon.jsx';
 import MemberDetail from '../components/MemberDetail.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 
-// Üyeler → MemberService (+ ders seçenekleri için CatalogService.GetLessonTypes)
-// Liste: GET /api/members. Seçili üye: lessons, monthly-fee, dues/{dönem}, lesson-types.
+// Üyeler → MemberService, MemberLessonService, MembershipFeeService (+ LessonTypeService)
+// Liste: getMembers. Seçili üye: getMemberLessons, getMemberMonthlyFee, getMemberDue/{dönem}.
 export default function MembersPage() {
   const members = useApi(getMembers);
   const lessonTypes = useApi(getLessonTypes);

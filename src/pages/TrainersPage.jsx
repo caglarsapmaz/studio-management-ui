@@ -61,7 +61,7 @@ function TrainerDetail({ trainer, sessions }) {
   );
 }
 
-// Eğitmenler → CatalogService (GetTrainers, Get/UpdateTrainerFee) + SessionService.GetToday
+// Eğitmenler → TrainerService (GetTrainers, Get/UpdateTrainerFee) + SessionService.GetToday
 export default function TrainersPage() {
   const now = useNow();
   const trainers = useApi(getTrainers);
