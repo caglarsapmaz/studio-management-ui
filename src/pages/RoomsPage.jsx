@@ -47,7 +47,7 @@ export default function RoomsPage() {
                     ) : roomSessions.length === 0 ? (
                       <p className="hint">Bugün bu salonda ders yok.</p>
                     ) : (
-                      <SessionList items={roomSessions} />
+                      <SessionList items={roomSessions} hideRoom />
                     )}
                   </li>
                 );
