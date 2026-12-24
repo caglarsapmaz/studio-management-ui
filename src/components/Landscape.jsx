@@ -28,15 +28,18 @@ export default function Landscape() {
         </linearGradient>
       </defs>
       <rect width="600" height="360" fill="url(#sky)" />
-      <circle cx="398" cy="206" r="78" fill="url(#sun)" />
-      <circle cx="398" cy="206" r="34" fill="#fff1e4" />
+      {/* Tepe ve deniz sonra çizildiği için güneş onların arkasından yükselir (App.css, "Hareket"). */}
+      <g className="sun">
+        <circle cx="398" cy="206" r="78" fill="url(#sun)" />
+        <circle cx="398" cy="206" r="34" fill="#fff1e4" />
+      </g>
       <path
         d="M0 214c70-20 128-30 196-22s120 20 196 10 150-18 208-6v40H0Z"
         fill="#d6b5b4"
       />
       <rect y="226" width="600" height="134" fill="url(#water)" />
-      <ellipse cx="398" cy="252" rx="64" ry="5" fill="#fbe3d2" opacity="0.8" />
-      <ellipse cx="398" cy="270" rx="38" ry="3" fill="#fbe3d2" opacity="0.55" />
+      <ellipse className="glint" cx="398" cy="252" rx="64" ry="5" fill="#fbe3d2" opacity="0.8" />
+      <ellipse className="glint" cx="398" cy="270" rx="38" ry="3" fill="#fbe3d2" opacity="0.55" />
       <path
         d="M0 300c90-26 190-30 290-16s170 22 310 4v72H0Z"
         fill="url(#sand)"

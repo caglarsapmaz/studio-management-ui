@@ -28,7 +28,7 @@ export default function App() {
 
   return (
     <DashboardLayout>
-      {/* key sayfa değişince kutuyu yeniden oluşturur; giriş animasyonu böylece her sayfada bir kez oynar */}
+      {/* key sayfa değişince kutuyu yeniden oluşturur; giriş hareketleri böylece her sayfada bir kez oynar */}
       <div className="view" key={route ? route.path : pathname}>
         <Page id={id} />
       </div>

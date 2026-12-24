@@ -62,7 +62,7 @@ etmesi. Panel ayrıca üyelik aidatlarını, üyelerin ders kayıtlarını ve e�
 - **Salonlar:** salon ve ders türü ekleme, düzenleme, silme; oturumu olan salon silinmez, nedeni ekranda yazar
 - **Raporlar:** haftalık ve aylık tahsilat, ayrı olarak bekleyen aidatlar, Excel'e aktarma (CSV)
 - **Adresle kimlik taşıma:** `/uyeler/5` doğrudan 5 numaralı üyeyi açar; Raporlar ve katılımcı listesi bu adrese bağlanır
-- **Sayfa geçişi:** yalnızca opacity ve transform kullanan hafif bir animasyon; "hareketi azalt" ayarında kapanır
+- **Hareket:** sayfa açılırken gün batımı yükselir, satırlar sırayla gelir, menüde seçim kayar; kütüphanesiz CSS, "hareketi azalt" ayarında kapanır
 - **Duyarlı tasarım:** 1100, 920, 600 ve 360 px kırılımları
 - **Kullanıcıya açık hatalar:** API kapalıysa ya da istek geçersizse backend'in mesajı ekranda gösterilir
 
@@ -197,7 +197,7 @@ on desktop and mobile.
 - **Trainers:** add, edit and delete trainers, editable hourly rates
 - **Rooms:** full CRUD for rooms and lesson types; a room with sessions cannot be deleted
 - **Reports:** weekly and monthly collections, pending dues listed separately, CSV export
-- Lightweight page transition that respects reduced motion
+- Sunset-themed CSS motion (page entry, list rows, sliding menu selection) that respects reduced motion
 
 ### Getting started
 
