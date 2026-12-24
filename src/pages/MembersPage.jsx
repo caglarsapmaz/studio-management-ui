@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { createMember, getLessonTypes, getMembers } from '../api/studioApi.js';
+import { getLessonTypes } from '../services/lessonType.service.js';
+import { createMember, getMembers } from '../services/member.service.js';
 import useApi from '../hooks/useApi.js';
 import { initial } from '../utils/format.js';
 import AsyncState from '../components/AsyncState.jsx';
@@ -36,7 +37,11 @@ export default function MembersPage({ id }) {
       <PageHeader
         title="Üyeler"
         description={
-          members.data ? `${members.data.length} kayıtlı üye` : 'Üye listesi yükleniyor'
+          members.data
+            ? `${members.data.length} kayıtlı üye`
+            : members.error
+              ? 'Üye listesi alınamadı'
+              : 'Üye listesi yükleniyor'
         }
       />
 
@@ -111,7 +116,7 @@ export default function MembersPage({ id }) {
             <p className="state state-empty">
               {members.loading
                 ? 'Üye yükleniyor…'
-                : id
+                : id && members.data
                   ? `${id} numaralı üye bulunamadı; silinmiş olabilir.`
                   : 'Ayrıntılarını görmek için bir üye seçin.'}
             </p>

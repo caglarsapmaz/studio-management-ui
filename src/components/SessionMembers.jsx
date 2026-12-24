@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
+import { getMembers } from '../services/member.service.js';
 import {
   addSessionMember,
-  getMembers,
   getSessionMembers,
   removeSessionMember
-} from '../api/studioApi.js';
+} from '../services/session.service.js';
 import useApi from '../hooks/useApi.js';
 import AsyncState from './AsyncState.jsx';
 import ConfirmButton from './ConfirmButton.jsx';

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { deleteSession, getRooms, getSessions } from '../api/studioApi.js';
+import { getRooms } from '../services/room.service.js';
+import { deleteSession, getSessions } from '../services/session.service.js';
 import useApi from '../hooks/useApi.js';
 import { addDays, formatLongDate, toIsoDate } from '../utils/format.js';
 import AsyncState from '../components/AsyncState.jsx';

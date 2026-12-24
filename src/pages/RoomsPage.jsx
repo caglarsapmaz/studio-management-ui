@@ -1,14 +1,11 @@
 import {
   createLessonType,
-  createRoom,
   deleteLessonType,
-  deleteRoom,
   getLessonTypes,
-  getRooms,
-  getSessions,
-  updateLessonType,
-  updateRoom
-} from '../api/studioApi.js';
+  updateLessonType
+} from '../services/lessonType.service.js';
+import { createRoom, deleteRoom, getRooms, updateRoom } from '../services/room.service.js';
+import { getSessions } from '../services/session.service.js';
 import useApi from '../hooks/useApi.js';
 import useNow from '../hooks/useNow.js';
 import { toIsoDate } from '../utils/format.js';
@@ -68,7 +65,8 @@ export default function RoomsPage() {
                       )}
                     </div>
                     {!roomSessions ? (
-                      <p className="hint">Bugünkü dersler yükleniyor…</p>
+                      // Hata olursa nedeni listenin altında bir kez yazılır.
+                      !today.error && <p className="hint">Bugünkü dersler yükleniyor…</p>
                     ) : roomSessions.length === 0 ? (
                       <p className="hint">Bugün bu salonda ders yok.</p>
                     ) : (

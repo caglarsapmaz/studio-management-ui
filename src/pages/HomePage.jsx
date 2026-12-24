@@ -1,4 +1,5 @@
-import { getSummary, getTodaySessions } from '../api/studioApi.js';
+import { getSummary } from '../services/dashboard.service.js';
+import { getTodaySessions } from '../services/session.service.js';
 import useApi from '../hooks/useApi.js';
 import useNow from '../hooks/useNow.js';
 import { STATUS_LABELS, withStatus } from '../utils/schedule.js';

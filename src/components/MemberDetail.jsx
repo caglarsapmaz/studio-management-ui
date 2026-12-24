@@ -1,15 +1,13 @@
 import { useCallback, useState } from 'react';
+import { deleteMember, updateMember } from '../services/member.service.js';
+import { getMemberLessons, updateMemberLessons } from '../services/memberLesson.service.js';
 import {
-  deleteMember,
   deleteMemberDue,
   getMemberDue,
-  getMemberLessons,
   getMemberMonthlyFee,
-  updateMember,
   updateMemberDue,
-  updateMemberLessons,
   updateMemberMonthlyFee
-} from '../api/studioApi.js';
+} from '../services/membershipFee.service.js';
 import useApi from '../hooks/useApi.js';
 import { addMonths, formatMoney, formatPeriod, formatShortDate, initial, toPeriod } from '../utils/format.js';
 import AsyncState from './AsyncState.jsx';
