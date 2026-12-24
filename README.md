@@ -122,7 +122,7 @@ bölümünü izleyin.
 | `/salonlar` | Salonlar | RoomService, LessonTypeService | `getRooms`, `createRoom`, `updateRoom`, `deleteRoom`, `getLessonTypes`, `createLessonType`, `updateLessonType`, `deleteLessonType`, `getSessions` |
 | `/raporlar` | Raporlar | ReportService | `getCollectionReport` |
 
-Bütün çağrılar `src/api/studioApi.js` içinde, servislere göre gruplanmış olarak durur.
+Çağrılar `src/services/` klasöründedir ve her dosya aynı adlı backend servisine karşılık gelir: `member.service.js` → `MemberService`.
 
 ### Teknoloji yığını
 
@@ -141,7 +141,7 @@ Bütün çağrılar `src/api/studioApi.js` içinde, servislere göre gruplanmı�
 1. `src/main.jsx` uygulamayı başlatır; `App.jsx` adres çubuğundaki yolu okuyup `routes.js` içinden ilgili sayfayı seçer.
 2. Sayfa `DashboardLayout` içinde çizilir: üstte `Toolbar`, solda `Sidebar`, altta `AppFooter`.
 3. Sayfa verisini `useApi(fetcher)` ile ister. Hook `data`, `error`, `loading` ve `reload` döndürür.
-4. `studioApi.js` adresi kurar, `client.js` isteği gönderir. Aynı anda yapılan aynı GET isteği birleştirilir, böylece StrictMode isteği iki kez göndermez.
+4. İlgili servis dosyası (ör. `member.service.js`) adresi kurar, `client.js` isteği gönderir. Aynı anda yapılan aynı GET isteği birleştirilir, böylece StrictMode isteği iki kez göndermez.
 5. Backend `ProblemDetails` ile hata döndürürse `ApiError` mesajı ekranda gösterilir.
 
 ### Komutlar
@@ -168,7 +168,8 @@ studio-management-ui/
     ├── App.jsx                # Router: yola göre sayfayı seçer
     ├── App.css                # Tema, bileşen stilleri, duyarlı kırılımlar
     ├── routes.js              # Adres → sayfa → servis eşlemesi
-    ├── api/                   # client.js (fetch, hata yönetimi), studioApi.js (endpoint'ler)
+    ├── api/                   # client.js: fetch ve hata yönetimi
+    ├── services/              # Her backend servisi için bir dosya: member.service.js, room.service.js…
     ├── hooks/                 # useApi, useNow
     ├── router/                # navigate() ve usePathname()
     ├── layouts/               # DashboardLayout
@@ -214,7 +215,7 @@ Start the API first (`dotnet run --launch-profile http` in the backend repo), th
 ### How it works
 
 `App.jsx` picks a page from `routes.js` by the current path and renders it inside `DashboardLayout`.
-Pages load data with the `useApi` hook; `src/api/studioApi.js` holds every endpoint grouped by backend
-service and `client.js` sends the requests, merges duplicate in-flight GETs and surfaces API errors.
+Pages load data with the `useApi` hook; each file in `src/services/` holds the
+endpoints of one backend service and `client.js` sends the requests, merges duplicate in-flight GETs and surfaces API errors.
 
 <p align="center"><sub><b>Çağlar Sapmaz</b> · <a href="https://github.com/caglarsapmaz">github.com/caglarsapmaz</a></sub></p>

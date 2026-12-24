@@ -1,14 +1,11 @@
 import {
   createLessonType,
-  createRoom,
   deleteLessonType,
-  deleteRoom,
   getLessonTypes,
-  getRooms,
-  getSessions,
-  updateLessonType,
-  updateRoom
-} from '../api/studioApi.js';
+  updateLessonType
+} from '../services/lessonType.service.js';
+import { createRoom, deleteRoom, getRooms, updateRoom } from '../services/room.service.js';
+import { getSessions } from '../services/session.service.js';
 import useApi from '../hooks/useApi.js';
 import useNow from '../hooks/useNow.js';
 import { toIsoDate } from '../utils/format.js';

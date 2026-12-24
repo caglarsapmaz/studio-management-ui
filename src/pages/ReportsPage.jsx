@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { getCollectionReport } from '../api/studioApi.js';
+import { getCollectionReport } from '../services/report.service.js';
 import useApi from '../hooks/useApi.js';
 import { formatMoney, formatPeriod, formatShortDate, toIsoDate } from '../utils/format.js';
 import { downloadCsv } from '../utils/csv.js';

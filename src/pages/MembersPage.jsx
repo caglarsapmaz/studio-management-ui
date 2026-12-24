@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { createMember, getLessonTypes, getMembers } from '../api/studioApi.js';
+import { getLessonTypes } from '../services/lessonType.service.js';
+import { createMember, getMembers } from '../services/member.service.js';
 import useApi from '../hooks/useApi.js';
 import { initial } from '../utils/format.js';
 import AsyncState from '../components/AsyncState.jsx';

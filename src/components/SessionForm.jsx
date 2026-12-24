@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { createSession, getLessonTypes, getTrainers, updateSession } from '../api/studioApi.js';
+import { getLessonTypes } from '../services/lessonType.service.js';
+import { createSession, updateSession } from '../services/session.service.js';
+import { getTrainers } from '../services/trainer.service.js';
 import useApi from '../hooks/useApi.js';
 
 // session verilmezse yeni oturum ekler (createSession), verilirse onu düzenler (updateSession/{id}).

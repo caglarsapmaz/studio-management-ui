@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
+import { getSessions } from '../services/session.service.js';
 import {
   createTrainer,
   deleteTrainer,
-  getSessions,
   getTrainerFee,
   getTrainers,
   updateTrainer,
   updateTrainerFee
-} from '../api/studioApi.js';
+} from '../services/trainer.service.js';
 import useApi from '../hooks/useApi.js';
 import useNow from '../hooks/useNow.js';
 import { formatMoney, initial, toIsoDate } from '../utils/format.js';
