@@ -15,7 +15,7 @@
 
 BPR215 İnternet Programcılığı I dersi için hazırlanmış bir yönetim paneli. Veriler
 [studio-management-api](https://github.com/caglarsapmaz/studio-management-api) adlı .NET 10 Web API'den
-gelir. Her sayfa backend'deki bir servise karşılık gelir. Arayüz ek kütüphane kullanmadan, yalnızca
+gelir; API verileri Supabase'deki PostgreSQL veritabanında saklar. Her sayfa backend'deki bir servise karşılık gelir. Arayüz ek kütüphane kullanmadan, yalnızca
 React ve CSS ile yazıldı; masaüstünde ve mobilde çalışır.
 
 <img width="800" alt="Nova Studio genel bakış sayfası" src="docs/genel-bakis.jpg" />
@@ -23,9 +23,11 @@ React ve CSS ile yazıldı; masaüstünde ve mobilde çalışır.
 <details>
 <summary><b>Diğer ekranlar</b></summary>
 <br>
-<p><b>Ders Programı</b>: tarih ve salona göre filtrelenen oturumlar, yeni ders ekleme</p>
+<p><b>Ders Programı</b>: tarih ve salona göre filtrelenen oturumlar, ekleme, düzenleme, silme ve katılımcılar</p>
 <img width="800" alt="Ders programı sayfası" src="docs/ders-programi.jpg" />
-<p><b>Üyeler</b>: üye arama, ders kayıtları, aylık aidat ve dönem ödemesi</p>
+<p><b>Raporlar</b>: haftalık ve aylık tahsilat, bekleyen aidatlar</p>
+<img width="800" alt="Raporlar sayfası" src="docs/raporlar.jpg" />
+<p><b>Üyeler</b>: üye arama, düzenleme, silme, ders kayıtları ve aidatlar</p>
 <img width="800" alt="Üyeler sayfası" src="docs/uyeler.jpg" />
 </details>
 
@@ -43,13 +45,23 @@ Stüdyo yöneticisinin salonları, üyeleri, eğitmenleri ve ders programını t
 etmesi. Panel ayrıca üyelik aidatlarını, üyelerin ders kayıtlarını ve eğitmenlerin saatlik
 ücretlerini yönetir.
 
+### Başlangıç reposu ve eklenenler
+
+| | Kapsam |
+| --- | --- |
+| **Dersin başlangıç reposu** | [goncakoprulu/studio-management-starter](https://github.com/goncakoprulu/studio-management-starter) (UI) ve [goncakoprulu/studio-management-api](https://github.com/goncakoprulu/studio-management-api) (API). Bu arayüz Vite'ın React şablonundan ayrı olarak yazıldı; sayfa, bileşen ve layout ayrımı dersteki yapıyı izler. |
+| **Arayüzde eklenenler** | Gün batımı teması, mobil uyum, kütüphanesiz router ve adresten kimlik okuma, bütün kayıtlar için düzenleme ve onaylı silme, oturum katılımcıları, aidat takibi, Raporlar sayfası ve Excel için CSV |
+| **API'de eklenenler** | Silme ve katalog CRUD uçları, katılımcılar, çakışma kontrolü, tahsilat raporu ([ayrıntı](https://github.com/caglarsapmaz/studio-management-api#başlangıç-reposu-ve-eklenenler)) |
+
 ### Özellikler
 
 - **Genel Bakış:** bugünkü dersler, sıradaki ders kartı, salon / üye / eğitmen sayıları ve bugün derste olan eğitmen oranı
-- **Ders Programı:** tarih seçici, salon filtresi, oturum tablosu ve yeni ders formu
-- **Üyeler:** üye ekleme ve arama, ders kayıtları, aylık aidat ve dönem ödemesinin işaretlenmesi
-- **Eğitmenler:** eğitmen listesi ve saatlik ücret düzenleme
-- **Salonlar:** salonlar ve ders türleri
+- **Ders Programı:** tarih seçici, salon filtresi, oturum ekleme, düzenleme, silme; oturuma üye kaydetme ve kaydı kaldırma
+- **Üyeler:** üye ekleme, arama, düzenleme ve silme; ders kayıtları; aya göre aidat ekleme, ödendi/bekliyor, silme
+- **Eğitmenler:** ekleme, düzenleme, silme ve saatlik ücret
+- **Salonlar:** salon ve ders türü ekleme, düzenleme, silme; oturumu olan salon silinmez, nedeni ekranda yazar
+- **Raporlar:** haftalık ve aylık tahsilat, ayrı olarak bekleyen aidatlar, Excel'e aktarma (CSV)
+- **Adresle kimlik taşıma:** `/uyeler/5` doğrudan 5 numaralı üyeyi açar; Raporlar ve katılımcı listesi bu adrese bağlanır
 - **Sayfa geçişi:** yalnızca opacity ve transform kullanan hafif bir animasyon; "hareketi azalt" ayarında kapanır
 - **Duyarlı tasarım:** 1100, 920, 600 ve 360 px kırılımları
 - **Kullanıcıya açık hatalar:** API kapalıysa ya da istek geçersizse backend'in mesajı ekranda gösterilir
@@ -92,15 +104,23 @@ etmesi. Panel ayrıca üyelik aidatlarını, üyelerin ders kayıtlarını ve e�
 Backend CORS ayarı yalnızca `http://localhost:5173` adresine izin verir. `127.0.0.1:5173` farklı bir
 origin sayılır ve istekler engellenir.
 
+### Supabase bağlantısı
+
+Arayüz Supabase'e doğrudan bağlanmaz ve veritabanı parolası bu repoda bulunmaz; bütün okuma ve
+yazmalar API üzerinden yapılır. Tabloların kurulumu ve bağlantı ayarı için API reposundaki
+[Örnek veri ve kalıcılık](https://github.com/caglarsapmaz/studio-management-api#örnek-veri-ve-kalıcılık)
+bölümünü izleyin.
+
 ### Sayfalar ve servisler
 
 | Adres | Sayfa | Backend servisi | Kullanılan endpoint'ler |
 | --- | --- | --- | --- |
 | `/` | Genel Bakış | DashboardService, SessionService | `getDashboardSummary`, `getTodaySessions` |
-| `/program` | Ders Programı | SessionService | `getRooms`, `getSessions`; yeni ders formu açılınca `getLessonTypes`, `getTrainers`, `createSession` |
-| `/uyeler` | Üyeler | MemberService, MemberLessonService, MembershipFeeService | `getMembers`, `createMember`, `getLessonTypes`, `getMemberLessons`, `updateMemberLessons`, `getMemberMonthlyFee`, `updateMemberMonthlyFee`, `getMemberDue`, `updateMemberDue` |
-| `/egitmenler` | Eğitmenler | TrainerService | `getTrainers`, `getTodaySessions`, `getTrainerFee`, `updateTrainerFee` |
-| `/salonlar` | Salonlar | RoomService, LessonTypeService | `getRooms`, `getLessonTypes`, `getTodaySessions` |
+| `/program` | Ders Programı | SessionService | `getRooms`, `getSessions`; form açılınca `getLessonTypes`, `getTrainers`, `createSession`, `updateSession`; `deleteSession`; `getSessionMembers`, `addSessionMember`, `removeSessionMember` |
+| `/uyeler`, `/uyeler/:id` | Üyeler | MemberService, MemberLessonService, MembershipFeeService | `getMembers`, `createMember`, `updateMember`, `deleteMember`, `getLessonTypes`, `getMemberLessons`, `updateMemberLessons`, `getMemberMonthlyFee`, `updateMemberMonthlyFee`, `getMemberDue`, `updateMemberDue`, `deleteMemberDue` |
+| `/egitmenler`, `/egitmenler/:id` | Eğitmenler | TrainerService | `getTrainers`, `createTrainer`, `updateTrainer`, `deleteTrainer`, `getSessions`, `getTrainerFee`, `updateTrainerFee` |
+| `/salonlar` | Salonlar | RoomService, LessonTypeService | `getRooms`, `createRoom`, `updateRoom`, `deleteRoom`, `getLessonTypes`, `createLessonType`, `updateLessonType`, `deleteLessonType`, `getSessions` |
+| `/raporlar` | Raporlar | ReportService | `getCollectionReport` |
 
 Bütün çağrılar `src/api/studioApi.js` içinde, servislere göre gruplanmış olarak durur.
 
@@ -152,9 +172,9 @@ studio-management-ui/
     ├── hooks/                 # useApi, useNow
     ├── router/                # navigate() ve usePathname()
     ├── layouts/               # DashboardLayout
-    ├── pages/                 # Home, Schedule, Members, Trainers, Rooms, NotFound
-    ├── components/            # Toolbar, Sidebar, StatCard, Gauge, ScheduleTable, MemberDetail…
-    ├── utils/                 # Tarih, para ve durum biçimlendirme
+    ├── pages/                 # Home, Schedule, Members, Trainers, Rooms, Reports, NotFound
+    ├── components/            # Toolbar, Sidebar, StatCard, Gauge, SessionForm, ConfirmButton…
+    ├── utils/                 # Tarih, para, durum biçimlendirme ve CSV
     └── data/                  # Stüdyo adı gibi yerel sabitler
 ```
 
@@ -164,17 +184,18 @@ studio-management-ui/
 
 **A React admin panel for a studio: rooms, class schedule, members, membership fees and trainer rates.**
 Built for the BPR215 Internet Programming I course. Data comes from the
-[studio-management-api](https://github.com/caglarsapmaz/studio-management-api) .NET 10 Web API, and
-each page maps to one backend service. It uses plain React and CSS with no extra libraries and works
+[studio-management-api](https://github.com/caglarsapmaz/studio-management-api) .NET 10 Web API, which
+stores it in PostgreSQL on Supabase, and each page maps to one backend service. It uses plain React and CSS with no extra libraries and works
 on desktop and mobile.
 
 ### Features
 
 - **Overview:** today's classes, the next class, room / member / trainer counts and a trainer gauge
-- **Schedule:** date picker, room filter, session table and a new class form
-- **Members:** add and search members, lesson enrolments, monthly fee and paid status per period
-- **Trainers:** trainer list with editable hourly rates
-- **Rooms:** rooms and lesson types
+- **Schedule:** date picker, room filter, add, edit and delete sessions, manage participants
+- **Members:** add, search, edit and delete members, lesson enrolments, monthly dues with paid / pending status
+- **Trainers:** add, edit and delete trainers, editable hourly rates
+- **Rooms:** full CRUD for rooms and lesson types; a room with sessions cannot be deleted
+- **Reports:** weekly and monthly collections, pending dues listed separately, CSV export
 - Lightweight page transition that respects reduced motion
 
 ### Getting started
