@@ -3,7 +3,7 @@ import ConfirmButton from './ConfirmButton.jsx';
 import NameForm from './NameForm.jsx';
 
 // Adı olan her kaydın (üye, salon, eğitmen, ders türü) Düzenle / Sil düğmeleri.
-export default function RecordActions({ name, label, question, onRename, onDelete }) {
+export default function RecordActions({ name, label, rule, question, onRename, onDelete }) {
   const [editing, setEditing] = useState(false);
 
   if (editing) {
@@ -11,6 +11,7 @@ export default function RecordActions({ name, label, question, onRename, onDelet
       <NameForm
         label={label}
         value={name}
+        rule={rule}
         onCancel={() => setEditing(false)}
         onSave={async (next) => {
           await onRename(next);
