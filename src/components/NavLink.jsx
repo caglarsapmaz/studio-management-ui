@@ -5,6 +5,9 @@ import { navigate, usePathname } from '../router/navigation.js';
 export default function NavLink({ to, className, children }) {
   const pathname = usePathname();
 
+  // /uyeler/5 açıkken menüdeki /uyeler de seçili görünür.
+  const active = pathname === to || (to !== '/' && pathname.startsWith(`${to}/`));
+
   function handleClick(event) {
     const modified =
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
@@ -17,7 +20,7 @@ export default function NavLink({ to, className, children }) {
     <a
       href={to}
       className={className}
-      aria-current={pathname === to ? 'page' : undefined}
+      aria-current={active ? 'page' : undefined}
       onClick={handleClick}
     >
       {children}

@@ -1,20 +1,22 @@
 import { useCallback, useState } from 'react';
-import { getRooms, getSessions } from '../api/studioApi.js';
+import { deleteSession, getRooms, getSessions } from '../api/studioApi.js';
 import useApi from '../hooks/useApi.js';
 import { addDays, formatLongDate, toIsoDate } from '../utils/format.js';
 import AsyncState from '../components/AsyncState.jsx';
 import Icon from '../components/Icon.jsx';
-import NewSessionForm from '../components/NewSessionForm.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import ScheduleTable from '../components/ScheduleTable.jsx';
+import SessionForm from '../components/SessionForm.jsx';
+import SessionMembers from '../components/SessionMembers.jsx';
 
-// Ders Programı → SessionService (GetSessions, Create) + RoomService.GetRooms
+// Ders Programı → SessionService (oturum CRUD ve katılımcılar) + RoomService.GetRooms
 // Ağ istekleri: getRooms (bir kez), getSessions?date=…&roomId=… (filtre değişince).
 export default function SchedulePage() {
   const todayIso = toIsoDate(new Date());
   const [date, setDate] = useState(todayIso);
   const [roomId, setRoomId] = useState('');
-  const [formOpen, setFormOpen] = useState(false);
+  // Açık olan panel: null, { type: 'new' }, { type: 'edit', session } veya { type: 'members', session }
+  const [panel, setPanel] = useState(null);
   const [notice, setNotice] = useState('');
 
   const rooms = useApi(getRooms);
@@ -23,13 +25,21 @@ export default function SchedulePage() {
 
   function changeDate(next) {
     if (next) setDate(next);
+    setPanel(null);
     setNotice('');
   }
 
-  function handleCreated(session) {
-    setFormOpen(false);
+  function openPanel(next) {
+    setPanel(next);
+    setNotice('');
+    // Panel tablonun üstünde açılır; uzun listede görünür kalsın.
+    window.scrollTo({ top: 0 });
+  }
+
+  function handleSaved(session) {
+    setPanel(null);
     setNotice(
-      `${session.lesson} dersi ${formatLongDate(session.date)} saat ${session.time} için eklendi.`
+      `${session.lesson} dersi ${formatLongDate(session.date)} saat ${session.time} için kaydedildi.`
     );
     const visible =
       session.date === date && (!roomId || Number(roomId) === session.roomId);
@@ -41,23 +51,39 @@ export default function SchedulePage() {
     }
   }
 
+  async function handleDelete(session) {
+    await deleteSession(session.id);
+    setPanel(null);
+    setNotice(`${session.time} ${session.lesson} oturumu silindi.`);
+    sessions.reload();
+  }
+
   return (
     <>
       <PageHeader title="Ders Programı" description={formatLongDate(date)}>
-        {!formOpen && (
-          <button type="button" className="btn btn-primary" onClick={() => setFormOpen(true)}>
+        {panel?.type !== 'new' && (
+          <button type="button" className="btn btn-primary" onClick={() => openPanel({ type: 'new' })}>
             <Icon name="plus" />
             Yeni ders
           </button>
         )}
       </PageHeader>
 
-      {formOpen && (
-        <NewSessionForm
+      {panel?.type === 'members' && (
+        <SessionMembers
+          key={panel.session.id}
+          session={panel.session}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {(panel?.type === 'new' || panel?.type === 'edit') && (
+        <SessionForm
+          key={panel.session?.id ?? 'new'}
+          session={panel.session}
           rooms={rooms.data}
           defaultDate={date}
-          onCreated={handleCreated}
-          onCancel={() => setFormOpen(false)}
+          onSaved={handleSaved}
+          onCancel={() => setPanel(null)}
         />
       )}
 
@@ -129,7 +155,14 @@ export default function SchedulePage() {
               : 'Bu gün için planlanmış ders yok. "Yeni ders" ile ekleyebilirsiniz.'
           }
         >
-          {(rows) => <ScheduleTable rows={rows} />}
+          {(rows) => (
+            <ScheduleTable
+              rows={rows}
+              onEdit={(session) => openPanel({ type: 'edit', session })}
+              onMembers={(session) => openPanel({ type: 'members', session })}
+              onDelete={handleDelete}
+            />
+          )}
         </AsyncState>
       </section>
     </>

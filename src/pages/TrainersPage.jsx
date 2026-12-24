@@ -1,16 +1,30 @@
-import { useCallback, useState } from 'react';
-import { getTodaySessions, getTrainerFee, getTrainers, updateTrainerFee } from '../api/studioApi.js';
+import { useCallback } from 'react';
+import {
+  createTrainer,
+  deleteTrainer,
+  getSessions,
+  getTrainerFee,
+  getTrainers,
+  updateTrainer,
+  updateTrainerFee
+} from '../api/studioApi.js';
 import useApi from '../hooks/useApi.js';
 import useNow from '../hooks/useNow.js';
-import { formatMoney, initial } from '../utils/format.js';
+import { formatMoney, initial, toIsoDate } from '../utils/format.js';
 import { withStatus } from '../utils/schedule.js';
 import AsyncState from '../components/AsyncState.jsx';
 import MoneyForm from '../components/MoneyForm.jsx';
+import NameForm from '../components/NameForm.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import RecordActions from '../components/RecordActions.jsx';
 import SessionList from '../components/SessionList.jsx';
+import { navigate } from '../router/navigation.js';
+
+// Tam DTO istenir: eşleştirme adla değil trainerId ile yapılır (aynı adlı iki eğitmen karışmaz).
+const loadToday = () => getSessions({ date: toIsoDate(new Date()) });
 
 // Saatlik ücret yalnızca seçilen eğitmen için istenir (her eğitmene ayrı istek atılmaz).
-function TrainerDetail({ trainer, sessions }) {
+function TrainerDetail({ trainer, sessions, onRenamed, onDeleted }) {
   const loadFee = useCallback(() => getTrainerFee(trainer.id), [trainer.id]);
   const fee = useApi(loadFee);
 
@@ -32,6 +46,23 @@ function TrainerDetail({ trainer, sessions }) {
           </p>
         </div>
       </div>
+
+      <section className="detail-section">
+        <h3>Eğitmen kaydı</h3>
+        <RecordActions
+          name={trainer.name}
+          label="Eğitmen adı"
+          question={`${trainer.name} silinsin mi?`}
+          onRename={async (name) => {
+            await updateTrainer(trainer.id, name);
+            onRenamed();
+          }}
+          onDelete={async () => {
+            await deleteTrainer(trainer.id);
+            onDeleted();
+          }}
+        />
+      </section>
 
       <section className="detail-section">
         <h3>Saatlik ücret</h3>
@@ -61,17 +92,24 @@ function TrainerDetail({ trainer, sessions }) {
   );
 }
 
-// Eğitmenler → TrainerService (GetTrainers, Get/UpdateTrainerFee) + SessionService.GetToday
-export default function TrainersPage() {
+// Eğitmenler → TrainerService (CRUD ve saatlik ücret) + SessionService.GetSessions
+// id adresten gelir (/egitmenler/2): App.jsx → matchRoute.
+export default function TrainersPage({ id }) {
   const now = useNow();
   const trainers = useApi(getTrainers);
-  const today = useApi(getTodaySessions);
-  const [selectedId, setSelectedId] = useState(null);
+  const today = useApi(loadToday);
 
   const list = trainers.data ?? [];
-  const selected = list.find((t) => t.id === selectedId) ?? list[0] ?? null;
+  const selected = (id ? list.find((t) => t.id === id) : list[0]) ?? null;
   const todayItems = today.data ? withStatus(today.data, now).items : null;
-  const sessionsOf = (name) => todayItems?.filter((s) => s.trainer === name) ?? null;
+  const sessionsOf = (trainerId) =>
+    todayItems?.filter((s) => s.trainerId === trainerId) ?? null;
+
+  async function handleCreate(name) {
+    const created = await createTrainer(name);
+    trainers.reload();
+    navigate(`/egitmenler/${created.id}`);
+  }
 
   return (
     <>
@@ -82,6 +120,12 @@ export default function TrainersPage() {
 
       <div className="split">
         <section className="panel list-panel" aria-label="Eğitmen listesi">
+          <NameForm
+            label="Yeni eğitmen"
+            placeholder="Ad"
+            submitLabel="Eğitmen ekle"
+            onSave={handleCreate}
+          />
           <AsyncState
             state={trainers}
             isEmpty={(data) => data.length === 0}
@@ -91,14 +135,14 @@ export default function TrainersPage() {
             {() => (
               <ul className="pick-list">
                 {list.map((trainer) => {
-                  const count = sessionsOf(trainer.name)?.length;
+                  const count = sessionsOf(trainer.id)?.length;
                   return (
                     <li key={trainer.id}>
                       <button
                         type="button"
                         className="pick"
                         aria-pressed={trainer.id === selected?.id}
-                        onClick={() => setSelectedId(trainer.id)}
+                        onClick={() => navigate(`/egitmenler/${trainer.id}`)}
                       >
                         <span className="avatar tone-1" aria-hidden="true">
                           {initial(trainer.name)}
@@ -123,10 +167,21 @@ export default function TrainersPage() {
             <TrainerDetail
               key={selected.id}
               trainer={selected}
-              sessions={sessionsOf(selected.name)}
+              sessions={sessionsOf(selected.id)}
+              onRenamed={trainers.reload}
+              onDeleted={() => {
+                trainers.reload();
+                navigate('/egitmenler');
+              }}
             />
           ) : (
-            <p className="state state-empty">Ayrıntılarını görmek için bir eğitmen seçin.</p>
+            <p className="state state-empty">
+              {trainers.loading
+                ? 'Eğitmen yükleniyor…'
+                : id
+                  ? `${id} numaralı eğitmen bulunamadı; silinmiş olabilir.`
+                  : 'Ayrıntılarını görmek için bir eğitmen seçin.'}
+            </p>
           )}
         </section>
       </div>

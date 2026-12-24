@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { createSession, getLessonTypes, getTrainers } from '../api/studioApi.js';
+import { createSession, getLessonTypes, getTrainers, updateSession } from '../api/studioApi.js';
 import useApi from '../hooks/useApi.js';
 
-// POST /api/sessions/createSession. Ders türü ve eğitmen listeleri yalnızca form açıldığında istenir.
-export default function NewSessionForm({ rooms, defaultDate, onCreated, onCancel }) {
+// session verilmezse yeni oturum ekler (createSession), verilirse onu düzenler (updateSession/{id}).
+// Ders türü ve eğitmen listeleri yalnızca form açıldığında istenir.
+export default function SessionForm({ session, rooms, defaultDate, onSaved, onCancel }) {
   const lessonTypes = useApi(getLessonTypes);
   const trainers = useApi(getTrainers);
   const [form, setForm] = useState({
-    date: defaultDate,
-    time: '19:00',
-    lessonTypeId: '',
-    roomId: '',
-    trainerId: ''
+    date: session?.date ?? defaultDate,
+    time: session?.time.replace('.', ':') ?? '19:00',
+    lessonTypeId: session?.lessonTypeId ?? '',
+    roomId: session?.roomId ?? '',
+    trainerId: session?.trainerId ?? ''
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -24,15 +25,15 @@ export default function NewSessionForm({ rooms, defaultDate, onCreated, onCancel
     setSaving(true);
     setError('');
     try {
-      const created = await createSession({
+      const body = {
         date: form.date,
         // Tarayıcı saati "19:00" verir; API "19.00" bekler.
         time: form.time.replace(':', '.'),
         lessonTypeId: Number(form.lessonTypeId),
         roomId: Number(form.roomId),
         trainerId: Number(form.trainerId)
-      });
-      onCreated(created);
+      };
+      onSaved(session ? await updateSession(session.id, body) : await createSession(body));
     } catch (err) {
       setError(err.message);
       setSaving(false);
@@ -44,7 +45,7 @@ export default function NewSessionForm({ rooms, defaultDate, onCreated, onCancel
 
   return (
     <form className="form-card" onSubmit={handleSubmit}>
-      <h2>Yeni ders</h2>
+      <h2>{session ? 'Dersi düzenle' : 'Yeni ders'}</h2>
 
       {listError && (
         <p className="form-error" role="alert">

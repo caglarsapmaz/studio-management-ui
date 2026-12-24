@@ -380,6 +380,88 @@ select {
   background: #e7e0dd;
 }
 
+.btn-small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.8125rem;
+}
+
+.btn-danger {
+  background: var(--peach-soft);
+  color: var(--peach-ink);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--peach);
+}
+
+.record-actions,
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.confirm > p {
+  flex: 1 0 100%;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.room > .record-actions,
+.room > .inline-form {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.record-list {
+  display: grid;
+}
+
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 6px;
+  border-top: 1px solid var(--line);
+}
+
+.record:first-child {
+  border-top: 0;
+}
+
+.record strong {
+  overflow-wrap: anywhere;
+}
+
+.period-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-date {
+  max-width: 280px;
+}
+
+.panel-wide > .inline-form,
+.panel-wide > .report-date {
+  margin-bottom: 18px;
+}
+
+.section-head + .inline-form {
+  margin-top: 14px;
+}
+
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+
 .icon-btn {
   display: grid;
   place-items: center;
@@ -783,15 +865,6 @@ select {
 .chip-outline {
   border: 1px solid #d9d0cc;
   background: var(--surface);
-}
-
-.lesson-types {
-  margin-top: 16px;
-}
-
-.lesson-types .chip {
-  padding: 8px 16px;
-  font-size: 0.9375rem;
 }
 
 .check-chips {
@@ -1697,6 +1770,26 @@ select {
 
   .form-actions .btn {
     flex: 1;
+  }
+
+  /* Telefonda işlem düğmeleri tabloyu genişletmez; her dersin altına ikinci satır olur. */
+  .data-table tbody tr {
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  }
+
+  .data-table tbody {
+    display: block;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table .cell-actions {
+    grid-column: 1 / -1;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .data-table {
