@@ -14,10 +14,12 @@ function subscribe(listener) {
 }
 
 export function navigate(path) {
-  if (path === window.location.pathname) return;
+  const current = window.location.pathname;
+  if (path === current) return;
   window.history.pushState(null, '', path);
   listeners.forEach((listener) => listener());
-  window.scrollTo({ top: 0 });
+  // Aynı sayfada başka bir kayıt seçilince (/uyeler/3 → /uyeler/5) sayfa başa sarmaz.
+  if (path.split('/')[1] !== current.split('/')[1]) window.scrollTo({ top: 0 });
 }
 
 export function usePathname() {

@@ -1,16 +1,22 @@
 import { useCallback, useState } from 'react';
 import {
+  deleteMember,
+  deleteMemberDue,
   getMemberDue,
   getMemberLessons,
   getMemberMonthlyFee,
+  updateMember,
   updateMemberDue,
   updateMemberLessons,
   updateMemberMonthlyFee
 } from '../api/studioApi.js';
 import useApi from '../hooks/useApi.js';
-import { formatMoney, formatPeriod, initial, toPeriod } from '../utils/format.js';
+import { addMonths, formatMoney, formatPeriod, formatShortDate, initial, toPeriod } from '../utils/format.js';
 import AsyncState from './AsyncState.jsx';
+import ConfirmButton from './ConfirmButton.jsx';
+import Icon from './Icon.jsx';
 import MoneyForm from './MoneyForm.jsx';
+import RecordActions from './RecordActions.jsx';
 
 // Ders kayıtları: MemberLessonService → getMemberLessons/{id}, updateMemberLessons/{id}
 function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
@@ -80,12 +86,17 @@ function LessonsEditor({ memberId, lessonTypes, selectedIds, onSaved }) {
   );
 }
 
-// Dönem ödemesi: MembershipFeeService → getMemberDue/{id}/{yyyy-MM}, updateMemberDue/{id}/{yyyy-MM}
+// Dönem aidatı: MembershipFeeService → getMemberDue, updateMemberDue, deleteMemberDue (/{id}/{yyyy-MM})
 function DueStatus({ memberId, period, due, onSaved }) {
   // Anahtar tıklanınca hemen döner; kayıt başarısız olursa eski hâline geri alınır.
   const [paid, setPaid] = useState(due.isPaid);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  async function saveAmount(amount) {
+    await updateMemberDue(memberId, period, { amount, isPaid: due.isPaid });
+    onSaved();
+  }
 
   async function toggle() {
     const next = !paid;
@@ -102,37 +113,57 @@ function DueStatus({ memberId, period, due, onSaved }) {
     }
   }
 
-  let badge = { className: 'badge-planned', text: 'Kayıt yok' };
-  if (due.isPaid) badge = { className: 'badge-paid', text: 'Ödendi' };
-  else if (due.isRecorded) badge = { className: 'badge-next', text: 'Ödenmedi' };
+  if (!due.isRecorded) {
+    return (
+      <div className="due">
+        <p className="hint">Bu dönem için aidat kaydı yok; tutar aylık aidattan önerildi.</p>
+        <MoneyForm
+          label="Aidat tutarı"
+          value={due.amount}
+          submitLabel="Aidat ekle"
+          allowUnchanged
+          onSave={saveAmount}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="due">
       <div className="due-row">
         <strong className="due-amount">{formatMoney(due.amount)}</strong>
-        <span className={`badge ${badge.className}`}>{badge.text}</span>
+        <span className={`badge ${due.isPaid ? 'badge-paid' : 'badge-next'}`}>
+          {due.isPaid ? 'Ödendi' : 'Bekliyor'}
+        </span>
       </div>
-      {!due.isRecorded && (
-        <p className="hint">Bu dönem henüz kaydedilmedi; tutar aylık aidattan önerildi.</p>
-      )}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      {due.paidOn && <p className="hint">Ödeme tarihi: {formatShortDate(due.paidOn)}</p>}
       {/* Hap biçimli anahtar; uiverse.io/TCdesign-dev toggle switch'inden tema renklerine uyarlandı. */}
       <label className="switch">
         <input type="checkbox" role="switch" checked={paid} onChange={toggle} disabled={saving} />
         <span className="switch-track" aria-hidden="true" />
         <span>{saving ? 'Kaydediliyor…' : 'Bu dönem ödendi'}</span>
       </label>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <MoneyForm label="Tutarı düzelt" value={due.amount} onSave={saveAmount} />
+      <ConfirmButton
+        label="Aidat kaydını sil"
+        question={`${formatPeriod(period)} aidat kaydı silinsin mi?`}
+        onConfirm={async () => {
+          await deleteMemberDue(memberId, period);
+          onSaved();
+        }}
+      />
     </div>
   );
 }
 
 // lessonTypes: MembersPage'in bir kez aldığı GET /api/lesson-types/getLessonTypes sonucu (üye değişince tekrar istenmez).
-export default function MemberDetail({ member, lessonTypes }) {
-  const period = toPeriod(new Date());
+export default function MemberDetail({ member, lessonTypes, onRenamed, onDeleted }) {
+  const [period, setPeriod] = useState(() => toPeriod(new Date()));
 
   const loadLessons = useCallback(() => getMemberLessons(member.id), [member.id]);
   const loadFee = useCallback(() => getMemberMonthlyFee(member.id), [member.id]);
@@ -160,6 +191,23 @@ export default function MemberDetail({ member, lessonTypes }) {
           <p>Üye no {member.id}</p>
         </div>
       </div>
+
+      <section className="detail-section">
+        <h3>Üye kaydı</h3>
+        <RecordActions
+          name={member.name}
+          label="Üye adı"
+          question={`${member.name} (no ${member.id}) silinsin mi? Ders kayıtları ve bekleyen aidatları da silinir.`}
+          onRename={async (name) => {
+            await updateMember(member.id, name);
+            onRenamed();
+          }}
+          onDelete={async () => {
+            await deleteMember(member.id);
+            onDeleted();
+          }}
+        />
+      </section>
 
       <section className="detail-section">
         <h3>Ders kayıtları</h3>
@@ -201,11 +249,29 @@ export default function MemberDetail({ member, lessonTypes }) {
       </section>
 
       <section className="detail-section">
-        <h3>{formatPeriod(period)} ödemesi</h3>
+        <div className="period-switch">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setPeriod(addMonths(period, -1))}
+            aria-label="Önceki ay"
+          >
+            <Icon name="chevronLeft" />
+          </button>
+          <h3>{formatPeriod(period)} aidatı</h3>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setPeriod(addMonths(period, 1))}
+            aria-label="Sonraki ay"
+          >
+            <Icon name="chevronRight" />
+          </button>
+        </div>
         <AsyncState state={due} lines={1}>
           {(data) => (
             <DueStatus
-              key={`${data.amount}-${data.isPaid}-${data.isRecorded}`}
+              key={`${period}-${data.amount}-${data.isPaid}-${data.isRecorded}`}
               memberId={member.id}
               period={period}
               due={data}

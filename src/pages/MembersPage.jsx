@@ -5,47 +5,30 @@ import { initial } from '../utils/format.js';
 import AsyncState from '../components/AsyncState.jsx';
 import Icon from '../components/Icon.jsx';
 import MemberDetail from '../components/MemberDetail.jsx';
+import NameForm from '../components/NameForm.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import { navigate } from '../router/navigation.js';
 
 // Üyeler → MemberService, MemberLessonService, MembershipFeeService (+ LessonTypeService)
 // Liste: getMembers. Seçili üye: getMemberLessons, getMemberMonthlyFee, getMemberDue/{dönem}.
-export default function MembersPage() {
+// id adresten gelir (/uyeler/5): App.jsx → matchRoute. Raporlar ve katılımcı listesi de buraya bağlanır.
+export default function MembersPage({ id }) {
   const members = useApi(getMembers);
   const lessonTypes = useApi(getLessonTypes);
-  const [selectedId, setSelectedId] = useState(null);
   const [query, setQuery] = useState('');
-  const [name, setName] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState('');
 
   const list = members.data ?? [];
   const search = query.trim().toLocaleLowerCase('tr-TR');
   const filtered = list.filter((member) =>
     member.name.toLocaleLowerCase('tr-TR').includes(search)
   );
-  const selected =
-    list.find((member) => member.id === selectedId) ?? list[0] ?? null;
+  const selected = (id ? list.find((member) => member.id === id) : list[0]) ?? null;
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed.length < 2) {
-      setFormError('Üye adı en az 2 karakter olmalı.');
-      return;
-    }
-    setSaving(true);
-    setFormError('');
-    try {
-      const created = await createMember(trimmed);
-      setName('');
-      setQuery('');
-      setSelectedId(created.id);
-      members.reload();
-    } catch (err) {
-      setFormError(err.message);
-    } finally {
-      setSaving(false);
-    }
+  async function handleCreate(name) {
+    const created = await createMember(name);
+    setQuery('');
+    members.reload();
+    navigate(`/uyeler/${created.id}`);
   }
 
   return (
@@ -59,27 +42,12 @@ export default function MembersPage() {
 
       <div className="split">
         <section className="panel list-panel" aria-label="Üye listesi">
-          <form className="inline-form" onSubmit={handleSubmit} noValidate>
-            <label className="field grow">
-              <span>Yeni üye</span>
-              <input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Ad Soyad"
-                maxLength={100}
-                aria-invalid={formError ? 'true' : undefined}
-              />
-            </label>
-            <button type="submit" className="btn btn-primary" disabled={saving} aria-busy={saving}>
-              {saving && <span className="spinner" aria-hidden="true" />}
-              {saving ? 'Ekleniyor…' : 'Üye ekle'}
-            </button>
-            {formError && (
-              <p className="form-error" role="alert">
-                {formError}
-              </p>
-            )}
-          </form>
+          <NameForm
+            label="Yeni üye"
+            placeholder="Ad Soyad"
+            submitLabel="Üye ekle"
+            onSave={handleCreate}
+          />
 
           <label className="field">
             <span>Ara</span>
@@ -112,7 +80,7 @@ export default function MembersPage() {
                         type="button"
                         className="pick"
                         aria-pressed={member.id === selected?.id}
-                        onClick={() => setSelectedId(member.id)}
+                        onClick={() => navigate(`/uyeler/${member.id}`)}
                       >
                         <span className={`avatar tone-${index % 3}`} aria-hidden="true">
                           {initial(member.name)}
@@ -129,9 +97,24 @@ export default function MembersPage() {
 
         <section className="panel" aria-label="Üye ayrıntısı">
           {selected ? (
-            <MemberDetail key={selected.id} member={selected} lessonTypes={lessonTypes.data} />
+            <MemberDetail
+              key={selected.id}
+              member={selected}
+              lessonTypes={lessonTypes.data}
+              onRenamed={members.reload}
+              onDeleted={() => {
+                members.reload();
+                navigate('/uyeler');
+              }}
+            />
           ) : (
-            <p className="state state-empty">Ayrıntılarını görmek için bir üye seçin.</p>
+            <p className="state state-empty">
+              {members.loading
+                ? 'Üye yükleniyor…'
+                : id
+                  ? `${id} numaralı üye bulunamadı; silinmiş olabilir.`
+                  : 'Ayrıntılarını görmek için bir üye seçin.'}
+            </p>
           )}
         </section>
       </div>
