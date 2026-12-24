@@ -65,7 +65,8 @@ export default function RoomsPage() {
                       )}
                     </div>
                     {!roomSessions ? (
-                      <p className="hint">Bugünkü dersler yükleniyor…</p>
+                      // Hata olursa nedeni listenin altında bir kez yazılır.
+                      !today.error && <p className="hint">Bugünkü dersler yükleniyor…</p>
                     ) : roomSessions.length === 0 ? (
                       <p className="hint">Bugün bu salonda ders yok.</p>
                     ) : (

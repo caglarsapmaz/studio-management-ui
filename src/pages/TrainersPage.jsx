@@ -24,7 +24,7 @@ import { navigate } from '../router/navigation.js';
 const loadToday = () => getSessions({ date: toIsoDate(new Date()) });
 
 // Saatlik ücret yalnızca seçilen eğitmen için istenir (her eğitmene ayrı istek atılmaz).
-function TrainerDetail({ trainer, sessions, onRenamed, onDeleted }) {
+function TrainerDetail({ trainer, sessions, sessionsError, onRenamed, onDeleted }) {
   const loadFee = useCallback(() => getTrainerFee(trainer.id), [trainer.id]);
   const fee = useApi(loadFee);
 
@@ -42,7 +42,11 @@ function TrainerDetail({ trainer, sessions, onRenamed, onDeleted }) {
         <div>
           <h2>{trainer.name}</h2>
           <p>
-            {fee.data ? `Saatlik ücret ${formatMoney(fee.data.hourlyFee)}` : 'Ücret bilgisi yükleniyor'}
+            {fee.data
+              ? `Saatlik ücret ${formatMoney(fee.data.hourlyFee)}`
+              : fee.error
+                ? 'Ücret bilgisi alınamadı'
+                : 'Ücret bilgisi yükleniyor'}
           </p>
         </div>
       </div>
@@ -80,7 +84,11 @@ function TrainerDetail({ trainer, sessions, onRenamed, onDeleted }) {
 
       <section className="detail-section">
         <h3>Bugünkü dersleri</h3>
-        {sessions === null ? (
+        {sessionsError ? (
+          <p className="form-error" role="alert">
+            Bugünkü dersler alınamadı: {sessionsError.message}
+          </p>
+        ) : sessions === null ? (
           <p className="hint">Bugünkü dersler yükleniyor…</p>
         ) : sessions.length === 0 ? (
           <p className="hint">Bugün dersi yok.</p>
@@ -115,7 +123,13 @@ export default function TrainersPage({ id }) {
     <>
       <PageHeader
         title="Eğitmenler"
-        description={trainers.data ? `${trainers.data.length} eğitmen` : 'Eğitmen listesi yükleniyor'}
+        description={
+          trainers.data
+            ? `${trainers.data.length} eğitmen`
+            : trainers.error
+              ? 'Eğitmen listesi alınamadı'
+              : 'Eğitmen listesi yükleniyor'
+        }
       />
 
       <div className="split">
@@ -168,6 +182,7 @@ export default function TrainersPage({ id }) {
               key={selected.id}
               trainer={selected}
               sessions={sessionsOf(selected.id)}
+              sessionsError={today.error}
               onRenamed={trainers.reload}
               onDeleted={() => {
                 trainers.reload();
@@ -178,7 +193,7 @@ export default function TrainersPage({ id }) {
             <p className="state state-empty">
               {trainers.loading
                 ? 'Eğitmen yükleniyor…'
-                : id
+                : id && trainers.data
                   ? `${id} numaralı eğitmen bulunamadı; silinmiş olabilir.`
                   : 'Ayrıntılarını görmek için bir eğitmen seçin.'}
             </p>
