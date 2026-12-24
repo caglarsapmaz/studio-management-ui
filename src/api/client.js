@@ -62,6 +62,7 @@ export function apiSend(method, path, body) {
   return request(path, {
     method,
     headers: { 'Content-Type': 'application/json' },
+    // DELETE gövdesiz gider: JSON.stringify(undefined) yine undefined'dır.
     body: JSON.stringify(body)
   });
 }

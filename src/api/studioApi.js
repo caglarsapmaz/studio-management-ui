@@ -25,15 +25,36 @@ export function getSessions({ date, roomId } = {}) {
 
 // body: { date: "2026-12-10", time: "19.00", lessonTypeId, roomId, trainerId }
 export const createSession = (body) => apiSend('POST', '/api/sessions/createSession', body);
+export const updateSession = (id, body) => apiSend('PUT', `/api/sessions/updateSession/${id}`, body);
+export const deleteSession = (id) => apiSend('DELETE', `/api/sessions/deleteSession/${id}`);
+// Üye-oturum kaydı: kaldırınca yalnızca bu bağ silinir, üye ve oturum durur.
+export const getSessionMembers = (id) => apiGet(`/api/sessions/getSessionMembers/${id}`);
+export const addSessionMember = (id, memberId) =>
+  apiSend('POST', `/api/sessions/addSessionMember/${id}/${memberId}`);
+export const removeSessionMember = (id, memberId) =>
+  apiSend('DELETE', `/api/sessions/removeSessionMember/${id}/${memberId}`);
 
 // ── RoomService ───────────────────────────────────────────────────
 export const getRooms = () => apiGet('/api/rooms/getRooms');
+export const createRoom = (name) => apiSend('POST', '/api/rooms/createRoom', { name });
+export const updateRoom = (id, name) => apiSend('PUT', `/api/rooms/updateRoom/${id}`, { name });
+export const deleteRoom = (id) => apiSend('DELETE', `/api/rooms/deleteRoom/${id}`);
 
 // ── LessonTypeService ─────────────────────────────────────────────
 export const getLessonTypes = () => apiGet('/api/lesson-types/getLessonTypes');
+export const createLessonType = (name) =>
+  apiSend('POST', '/api/lesson-types/createLessonType', { name });
+export const updateLessonType = (id, name) =>
+  apiSend('PUT', `/api/lesson-types/updateLessonType/${id}`, { name });
+export const deleteLessonType = (id) =>
+  apiSend('DELETE', `/api/lesson-types/deleteLessonType/${id}`);
 
 // ── TrainerService ────────────────────────────────────────────────
 export const getTrainers = () => apiGet('/api/trainers/getTrainers');
+export const createTrainer = (name) => apiSend('POST', '/api/trainers/createTrainer', { name });
+export const updateTrainer = (id, name) =>
+  apiSend('PUT', `/api/trainers/updateTrainer/${id}`, { name });
+export const deleteTrainer = (id) => apiSend('DELETE', `/api/trainers/deleteTrainer/${id}`);
 export const getTrainerFee = (id) => apiGet(`/api/trainers/getTrainerFee/${id}`);
 export const updateTrainerFee = (id, hourlyFee) =>
   apiSend('PUT', `/api/trainers/updateTrainerFee/${id}`, { hourlyFee });
@@ -41,6 +62,8 @@ export const updateTrainerFee = (id, hourlyFee) =>
 // ── MemberService ─────────────────────────────────────────────────
 export const getMembers = () => apiGet('/api/members/getMembers');
 export const createMember = (name) => apiSend('POST', '/api/members/createMember', { name });
+export const updateMember = (id, name) => apiSend('PUT', `/api/members/updateMember/${id}`, { name });
+export const deleteMember = (id) => apiSend('DELETE', `/api/members/deleteMember/${id}`);
 
 // ── MemberLessonService ───────────────────────────────────────────
 export const getMemberLessons = (id) => apiGet(`/api/members/getMemberLessons/${id}`);
@@ -59,3 +82,10 @@ export const getMemberDue = (id, period) =>
   apiGet(`/api/members/getMemberDue/${id}/${period}`);
 export const updateMemberDue = (id, period, { amount, isPaid }) =>
   apiSend('PUT', `/api/members/updateMemberDue/${id}/${period}`, { amount, isPaid });
+export const deleteMemberDue = (id, period) =>
+  apiSend('DELETE', `/api/members/deleteMemberDue/${id}/${period}`);
+
+// ── ReportService ─────────────────────────────────────────────────
+// Toplamları backend hesaplar: { week, month, pendingAmount, pending: [...] }
+export const getCollectionReport = (date) =>
+  apiGet(`/api/reports/getCollectionReport?date=${date}`);
