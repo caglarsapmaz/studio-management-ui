@@ -195,6 +195,7 @@ export default function MemberDetail({ member, lessonTypes, onRenamed, onDeleted
         <RecordActions
           name={member.name}
           label="Üye adı"
+          rule="fullName"
           question={`${member.name} (no ${member.id}) silinsin mi? Ders kayıtları ve bekleyen aidatları da silinir.`}
           onRename={async (name) => {
             await updateMember(member.id, name);

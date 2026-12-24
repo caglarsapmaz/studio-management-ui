@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { moneyError } from '../utils/validation.js';
 
 // Tek bir TL tutarını düzenleyen küçük form (aylık aidat, eğitmen saatlik ücreti).
 // allowUnchanged: önerilen tutar değiştirilmeden de kaydedilebilsin (yeni aidat eklerken).
@@ -9,13 +10,14 @@ export default function MoneyForm({ label, value, submitLabel = 'Kaydet', allowU
   const [error, setError] = useState('');
 
   const amount = Number(text.replace(',', '.'));
-  const valid = text.trim() !== '' && Number.isFinite(amount) && amount >= 0;
-  const changed = valid && amount !== value;
+  const invalid = moneyError(text, amount);
+  // Geçersiz tutarda düğme açık kalır ki basınca nedeni görünsün.
+  const unchanged = !invalid && amount === value;
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!valid) {
-      setError('0 veya daha büyük bir tutar girin.');
+    if (invalid) {
+      setError(invalid);
       return;
     }
     setSaving(true);
@@ -46,7 +48,7 @@ export default function MoneyForm({ label, value, submitLabel = 'Kaydet', allowU
           <span aria-hidden="true">TL</span>
         </span>
       </label>
-      <button type="submit" className="btn btn-primary" disabled={!(changed || (allowUnchanged && valid)) || saving} aria-busy={saving}>
+      <button type="submit" className="btn btn-primary" disabled={(unchanged && !allowUnchanged) || saving} aria-busy={saving}>
         {saving && <span className="spinner" aria-hidden="true" />}
         {saving ? 'Kaydediliyor…' : submitLabel}
       </button>

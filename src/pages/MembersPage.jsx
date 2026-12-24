@@ -51,6 +51,7 @@ export default function MembersPage({ id }) {
             label="Yeni üye"
             placeholder="Ad Soyad"
             submitLabel="Üye ekle"
+            rule="fullName"
             onSave={handleCreate}
           />
 

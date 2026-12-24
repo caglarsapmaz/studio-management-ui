@@ -56,6 +56,7 @@ function TrainerDetail({ trainer, sessions, sessionsError, onRenamed, onDeleted 
         <RecordActions
           name={trainer.name}
           label="Eğitmen adı"
+          rule="person"
           question={`${trainer.name} silinsin mi?`}
           onRename={async (name) => {
             await updateTrainer(trainer.id, name);
@@ -138,6 +139,7 @@ export default function TrainersPage({ id }) {
             label="Yeni eğitmen"
             placeholder="Ad"
             submitLabel="Eğitmen ekle"
+            rule="person"
             onSave={handleCreate}
           />
           <AsyncState

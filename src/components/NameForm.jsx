@@ -1,17 +1,19 @@
 import { useState } from 'react';
+import { nameError } from '../utils/validation.js';
 
 // Tek bir ad alanı olan form: üye, salon, eğitmen ve ders türü eklerken veya adını düzenlerken.
-// Aynı kural (2-100 karakter) backend'de InputRules.Name ile tekrar kontrol edilir.
-export default function NameForm({ label, value = '', placeholder, submitLabel = 'Kaydet', onSave, onCancel }) {
+// rule kişi adlarında verilir (utils/validation.js); aynı kurallar backend'de InputRules ile tekrar kontrol edilir.
+export default function NameForm({ label, value = '', placeholder, submitLabel = 'Kaydet', rule, onSave, onCancel }) {
   const [name, setName] = useState(value);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const trimmed = name.trim();
-    if (trimmed.length < 2) {
-      setError('Ad boş olamaz; en az 2 karakter girin.');
+    const trimmed = name.trim().replace(/\s+/g, ' ');
+    const invalid = nameError(trimmed, rule);
+    if (invalid) {
+      setError(invalid);
       return;
     }
     setSaving(true);
