@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 // Tek bir TL tutarını düzenleyen küçük form (aylık aidat, eğitmen saatlik ücreti).
+// allowUnchanged: önerilen tutar değiştirilmeden de kaydedilebilsin (yeni aidat eklerken).
 // Kaydedilen değer değişince üst bileşen key ile yeniden oluşturur, alan güncel değerle açılır.
-export default function MoneyForm({ label, value, onSave }) {
+export default function MoneyForm({ label, value, submitLabel = 'Kaydet', allowUnchanged = false, onSave }) {
   const [text, setText] = useState(String(value));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -45,9 +46,9 @@ export default function MoneyForm({ label, value, onSave }) {
           <span aria-hidden="true">TL</span>
         </span>
       </label>
-      <button type="submit" className="btn btn-primary" disabled={!changed || saving} aria-busy={saving}>
+      <button type="submit" className="btn btn-primary" disabled={!(changed || (allowUnchanged && valid)) || saving} aria-busy={saving}>
         {saving && <span className="spinner" aria-hidden="true" />}
-        {saving ? 'Kaydediliyor…' : 'Kaydet'}
+        {saving ? 'Kaydediliyor…' : submitLabel}
       </button>
       {error && (
         <p className="form-error" role="alert">

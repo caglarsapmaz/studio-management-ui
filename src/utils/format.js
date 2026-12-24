@@ -14,6 +14,20 @@ export function addDays(isoDate, days) {
   return toIsoDate(date);
 }
 
+export function addMonths(period, months) {
+  const date = new Date(`${period}-15T12:00:00`);
+  date.setMonth(date.getMonth() + months);
+  return toPeriod(date);
+}
+
+export function formatShortDate(isoDate) {
+  return new Intl.DateTimeFormat('tr-TR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(new Date(`${isoDate}T12:00:00`));
+}
+
 export function formatLongDate(isoDate) {
   return new Intl.DateTimeFormat('tr-TR', {
     day: 'numeric',
